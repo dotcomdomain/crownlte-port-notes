@@ -1,0 +1,10 @@
+SUPERSEDED - do not run.
+
+This is chg49-5v r4 (crownlte-chg-49 66e312248, recovery.img 6b35234a..., Image 893cdddd).
+Sol review R1 returned CHANGES with four blockers (S1 a CV changed behind the driver hidden from the
+kick checks; S2 the fallback restored probe values over the swelling CV and cable caps; S3 an
+unreadable USB-C status kept raised currents and kicks; S4 an Rp drop applied two polls late) and S5/S6.
+
+Replaced by chg49-5v (r5, fix round 1): crownlte-chg-49 d91642dd1 (+ doc 058570930),
+recovery.img 9bce36087f2bd925d0aee32f8a9cbac587642f124199cd8f120aebeee6d62140.
+Kept only for reference; gekko copy rom-ram/pack-romram-chg49-5v-r4.

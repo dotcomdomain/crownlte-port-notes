@@ -1,0 +1,25 @@
+hw4 r1 ROM-RAM trial pack (build only, NOT run on the phone). Replaces hw4 (withdrawn, Sol R1).
+
+Kernel: branch crownlte-hw-4 4c5f786eb, worktree gekko:/mnt/ssd/hw4/src, base 623d1b257 (hw3 r1, Sol-approved).
+  hw4:  88c56f454 75d2b9c7a 7d1afbdaa 8b21f5cfc d90ccf8a0 (USB OTG host, gates G-OTG / G-USBC-IRQ CLOSED)
+  r1 (Sol R1 on d90ccf8a0):
+  f68af1713 dw_mmc / crownlte-acpm-sd: vqmmc ownership kept exactly for -ECANCELED (S10)
+  3829d9e69 dwc3: host init failure falls back to device; failed init = no role, reported as NONE (S4)
+  bdf8891f2 max77705 USB-C: latches until an observed disconnect, comm fallback separate (S3),
+            reconcile on every disconnected poll (S1), snapshot kept until restored (S2), role confirmed (S4),
+            wakeup source while boosting (S5), PD hard reset / Get_Vbus_turn_off holds (S6),
+            charger read failures bounded (S7), bounded teardown with error propagation (S8), cap before boost (S9)
+  5a0752a92 tools/testing/crownlte/max77705-typec-model: host model (10 scenarios + 20000 storms PASS)
+  4c5f786eb Documentation/crownlte/hardware-4.md r1
+  No DT change in r1; hw1/hw2/hw3/hw4 DTBs byte-identical. All gates CLOSED (G-SD, G-HAPTIC, G-LED, G-OTG, G-USBC-IRQ).
+Image   sha256 9b2f6861dc84ee9a157033a9c820ea0d4d0054a7bce63bbf5443c6661079f080
+DTB     exynos9810-crownlte-romram-v23a-hw4.dtb sha256 e1d7bddbb8566828ed5b3dc94277059e5d7b7984a4835d39f0195282a08fbaa4
+config  arch/arm64/configs/crownlte-hw4.config sha256 788f731065fddb5e208caea9c6f7981299a22b1b5e05da104c32799880011204
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 cf17d0c85fe0194e580a3cb3e0534935f74dc33c422cfaa585831d21c6249ad0, shim bbea9590ba9b
+recovery.img sha256 edbab30dc6b1b20cb71950cf4f8b0d7de4cf46434c989e01dc168c614947f508 (68149248 bytes)
+manifest.json sha256 7d9e5ab0993b603352539836a5b4902abb32070ece5499930954ed24219709f2
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw4-r1 (script /mnt/ssd/hw4/pack-hw4-r1.sh, ko /mnt/ssd/hw4/ko-r1)
+Not packed: daily DTB exynos9810-crownlte-hw4.dtb ed2c588e9b83b715ddb3e5a3634147a69231b9393808fa1d078309c643da05d8,
+  gates-open compile check exynos9810-crownlte-romram-v23a-hw4-gates-open.dtb f90c7085e9776b7ff6e15d14c9e58ad988392ad73e0c54572d14d0b7b2d3fa97

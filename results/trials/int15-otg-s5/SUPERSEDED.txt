@@ -1,0 +1,4 @@
+SUPERSEDED - do not run.
+This is the int15 fix-round-4 pack int15-otg as reviewed by Sol R5 (CHANGES, 2026-11-16): kernel crownlte-integration-15 3518cc857, Image 5e60ee12; recovery.img sha256 in PROVENANCE.txt / SHA256SUMS.
+Sol R5 findings fixed in int15 fix round 5: S14 after a failed clock stop the next power-up could restore 3.3 V signalling to a powered UHS card still at 1.8 V; S15 the promised retry of an incomplete SD power-off was not guaranteed (core power-mode shortcut, suspend, runtime suspend, shutdown of a suspended card).
+Use the int15 fix-round-5 pack of the same name (int15-otg) instead.

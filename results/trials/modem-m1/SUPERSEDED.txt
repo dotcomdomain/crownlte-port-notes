@@ -1,0 +1,13 @@
+SUPERSEDED, 2026-11-19. NEVER RUN this pack (modem-m1, recovery 5aa48ac5, kernel e337bfc3f,
+ramdisk build-67).
+
+Its kernel cannot probe the modem after a warm reboot from 4.9: shm_ipc rejects the CP memory map's
+LOG bin (seen in the modem-m0 hardware run, 2026-11-19), so M1 would stop with no modem devices.
+
+Replaced by modem-m1-r5 (recovery d002a292, kernel crownlte-modem-1 7ad610baa, ramdisk build-56,
+rom-ram 0fba66e).
+- The LOG bin is accepted only inside the no-map cp_ram_logging reservation and never mapped.
+- The efs-ro list root check matches the phone's EFS.
+The replacement is itself DO NOT RUN until modem-m0-r5 has passed and Sol has approved the M1 code,
+and it may only be run through modem-m1-run.sh.
+See Documentation/crownlte/modem-1.md.

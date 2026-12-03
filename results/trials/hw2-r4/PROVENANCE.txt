@@ -1,0 +1,20 @@
+hw2 r4 ROM-RAM trial pack (build only, NOT run on the phone)
+
+Kernel: branch crownlte-hw-2 3a980aaf8, worktree gekko:/mnt/ssd/hw2/src. hw2 r3 (d34bd7745) + Sol R4 fixes:
+  688c860b3 dpu: one verified level-key table in dpu9810.h (4.9 s6e3ha8_crown_a3_s0_panel.h:648-653:
+            KEY1 9F on A5 A5 / off 5A 5A; KEY2 F0 and KEY3 FC on 5A 5A / off A5 A5) with static_asserts,
+            used by every keyed packet (KEY1 polarity fixed in the shared key-off and mDNIe key1 on);
+            dpu_panel_reapply_state() re-sends the boot brightness sequence after a key recovery
+  b1d7ef5c5 touch: reserved queue owner released with its discarded queue
+  3a980aaf8 Documentation/crownlte/hardware-2.md section 3e, 3d corrected (no brightness control /
+            screen-off power-off in this tree; display track crownlte-sleep-2)
+  hw1 DTBs unchanged (byte-identical). MAX77705 gates G-HAPTIC/G-LED still CLOSED. Items 4-6 not included.
+Image   sha256 32b3e38a403696d7913659833afff007bbeebdc71d96592ff352fe4404072c5e
+DTB     exynos9810-crownlte-romram-v23a-hw2.dtb sha256 5e5cd3f4d5ccb2f3a747bf4c8320e62c8ae4ae8e8f99ead8b830e0b2b8a0ef11 (unchanged)
+config  arch/arm64/configs/crownlte-hw2.config sha256 32575cc463bae3a1e9192c0e871e1e4c4fa1ab452fc05563210a6e29f9ff33ba (unchanged)
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 ab2aa1e62a410d2b304c8bd5c6aa2597cab69e4d41a164ce335a899809d56ad5, shim bbea9590ba9b
+recovery.img sha256 c8a54b8026274864133797bb84348f8b88bc4a65c57a5861673f492d3c674efa (68149248 bytes)
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw2-r4 (script /mnt/ssd/hw2/pack-hw2-r4.sh, ko /mnt/ssd/hw2/ko-r4)
+Not packed: daily DTB exynos9810-crownlte-hw2.dtb ac7ef6c282a94c933e1ccd44a81e1f0ded61f4b7a52859a0d3a86fc4650dc0ff

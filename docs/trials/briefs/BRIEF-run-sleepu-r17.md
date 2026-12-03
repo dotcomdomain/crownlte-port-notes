@@ -1,0 +1,68 @@
+# Runner brief: phone trial int16-sleepu-r17 (one run, owner asleep but authorized)
+
+You run ONE reversible RECOVERY trial on the owner's Galaxy Note9 (serial <SERIAL> ONLY;
+never touch emulator-5554 or any other device) and report the evidence. The owner plugged the phone
+into the PC on the direct cable and said "now you can run whatever needs to be run on it", then left.
+
+## Read first
+- C:\Users\Patrick\tools\trial-romram-20261104\RUN-SHEET-sleepu-r12.md (the whole procedure, greps,
+  verdicts, "If the phone hangs" section). Use it exactly, with the r15 substitutions below.
+- C:\Users\Patrick\tools\trial-romram-20261104\int16-sleepu-r17\PROVENANCE.txt (expectations, new r15
+  lines that must not appear) and ..\int16-sleepu-r14\PROVENANCE.txt (r14 expectations it inherits).
+- The previous run's evidence layout as an example:
+  C:\Users\Patrick\tools\trial-romram-20261104\int16-sleepu-r12-run-20261123-225751\.
+
+## Substitutions for r15
+- Pack dir: C:\Users\Patrick\tools\trial-romram-20261104\int16-sleepu-r17 (verify its SHA256SUMS and
+  that recovery.img is 0538acb74ae91261f2b8617c90a055734be5fc072e931ec63c0569f26bdea892 first).
+- Command (installed harness 18f, unchanged): as in the run sheet line 184 with the r15 dir, and
+  EXPECT_IMG_SHA256=0538acb74ae91261f2b8617c90a055734be5fc072e931ec63c0569f26bdea892 plus the
+  EXPECT_CAP_SHA256 the run sheet/PROVENANCE give for romram-capture.ps1 (check the full value
+  against the capture script's actual sha256; if it does not match, stop and report).
+  RETURN_SECS=600, capture 470 s, romram-sleepu.ps1 as the run sheet says.
+- Evidence dir: C:\Users\Patrick\tools\trial-romram-20261104\int16-sleepu-r17-run-<yyyymmdd-hhmmss>\
+  with the same files as the r12 run dir, incl. run-sheet-evidence.txt.
+
+## Preconditions (check read-only right before starting; if any fails, do not start, report)
+adb shows the phone as `device`; `dumpsys power` mWakefulness=Asleep; USB powered: true; battery
+level >= 30%; no call (mCallState=0); RECOVERY currently 8763860c (the harness preflight checks it).
+
+## Rules
+- Only the harness touches RECOVERY; no other partition writes; no fastboot/Odin; no PMIC/charger/
+  firmware/NVM writes. Never print MACs, IMEI, serial-number-like IDs beyond the given adb serial,
+  calibration, EFS/NV content or phone numbers (hashes only).
+- No adb calls of your own while the harness wrapper is running.
+- Long run: start run-trial.sh detached (nohup, as the harness lessons say) and wait on its process
+  and output events, not fixed sleeps.
+- Kill only by listed PID, never pkill.
+- If the phone does not come back within RETURN_SECS, or the harness reports a hang: do NOT improvise
+  writes. Follow only the read-only/normal-reboot parts of "If the phone hangs" that need no button
+  press. If a button press (Power + Volume Down) is needed, STOP and report at once with the exact
+  state, so the lead can alert the owner. After a hang and return, pull /sys/fs/pstore first (as the
+  PROVENANCE says) before anything else.
+- The run ends only when the phone is back on Lineage with RECOVERY restored to 8763860c and
+  verified (the harness prints it) and the journal/status is clear.
+
+## Report (under 40 lines)
+Start/end times, harness rc, RECOVERY verify line, per-window sleep lines (want/got, suspended ms,
+wake irq), PCIe/Wi-Fi lines vs the PROVENANCE expectations (each expected line present/absent),
+any of the four "must NOT appear" r15 lines, UFS expectations, SError/abort/panic lines, wlan0 state
+after the last wake, verdict per the run sheet, evidence dir path, battery at end.
+
+## r16 specifics
+- The owner authorized runs while asleep ("worst case it hangs and you cant run more tests until im
+  up"). On a hang: stop and report; do not attempt anything needing a button press.
+- PROVENANCE (int16-sleepu-r17\PROVENANCE.txt) lists r16's expectations: 15 s plan steps, the plan
+  alarm should now fire (`fired 1`), s2idle PASS expected, deep expected INCONCLUSIVE
+  (watchdog-not-tested), plus ~30 new fault-path lines from Wi-Fi rounds 8-13 that must NOT appear.
+  Report each explicitly. The r15 runner sheet's per-window table format is good; reuse it.
+- Compare against r15 (int16-sleepu-r15-run-20261125-170551) where useful.
+
+## r17 specifics (override the r16 specifics above where they differ)
+- The owner is awake and nearby this time but did not ask to be present; same authorization.
+- r17 = r16 + the deep-refusal fix. PROVENANCE (int16-sleepu-r17\PROVENANCE.txt) lists the exact
+  expected step-2 lines (deep: CPU_SUSPEND ... INFORM=0x4, per-CPU thaw/psci CPU_ON lines,
+  `thaw: done, 8 of 8 CPUs online`, deep cycle outcome) and the hang signatures (F4/F5/F11/F12) with
+  which last line pinpoints them. Report the step-2 line sequence verbatim (only those lines) and,
+  on a hang, the last 30 pstore/pmsg lines before it.
+- Compare with r16 (int16-sleepu-r16-run-20261125-190019).

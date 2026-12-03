@@ -1,0 +1,12 @@
+SUPERSEDED, 2026-11-17. DO NOT RUN this pack (modem-m0-s1, recovery 5ea23b8f, kernel 9e56c5b06,
+ramdisk build-61).
+
+Replaced by modem-m0 (recovery 81e383d9, kernel crownlte-modem-1 9ca9c9173, ramdisk build-63,
+rom-ram 4eed98b): fix round 1 after Sol R1 = CHANGES.
+- S1: no CP or userspace text in kmsg.
+- S2: mailbox arm rollback.
+- S3: probe IRQ/callback unwinding.
+- S4: CP init failures propagated.
+- S5: modem-check stage asserts and EROFS.
+- Also adds the NV guard.
+See Documentation/crownlte/modem-1.md.

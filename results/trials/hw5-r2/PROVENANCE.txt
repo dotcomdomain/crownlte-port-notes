@@ -1,0 +1,29 @@
+hw5 r2 ROM-RAM trial pack (build only, NOT run on the phone). Replaces hw5-r1 and the earlier
+hw5-r2 build (e87950419, recovery 4073ac49..., R2-S4 only).
+
+Kernel: branch crownlte-hw-5 f142f78c3, worktree gekko:/mnt/ssd/hw5/src, base e39d45008 (hw4 r2, Sol-approved).
+  hw5:  f182263d5 9ee26bd4b 6f12e84d4 c6b6ee1cf 83ef304f4 252ca29b0 2497bbe53
+  r1:   7b3ee4a83 1303d6b61 cd68514e1 81fd94c2e (Sol R2 APPROVED at 81fd94c2e; S1 = G-NFC-FW policy, with the owner)
+  e9103c6b7 Documentation/crownlte/hardware-5.md section 11 (firmware comparison research)
+  e87950419 crownlte-sec-nfc: FIRM tracked like VEN until the power off is confirmed (Sol R2-S4)
+  dde0c0847 crownlte-sec-nfc: gate G-NFC-BL, a read-only bootloader session (+ host test)
+  8ae82b6fa DT: G-NFC-BL on in the hw5 trial and daily DTBs
+  f142f78c3 Documentation/crownlte/hardware-5.md section 12 (G-NFC-BL)
+  Gates: G-NFC-BL ON (bootloader mode only for the HAL's read-only "get bootloader information",
+  command 1; every other bootloader packet refused before the chip, chip forced to normal mode).
+  CLOSED: G-NFC-FW (firmware update), G-NFC-PWR, G-SD, G-HAPTIC, G-LED, G-OTG, G-USBC-IRQ.
+  Expected: NFC turns on when the chip firmware equals the vendor image (45.00.51); when they
+  differ the HAL's update is refused, nothing is written, NFC stays off (hardware-5.md 12.4).
+  Owner procedure: hardware-5.md 12.6 (11.6 steps 1-3 first). Trial DTB runs the NCI self-test.
+Image   sha256 09200aea6648ec200e677635c9cbd4c530fd1930861df9765084ce43260cba0c
+DTB     exynos9810-crownlte-romram-v23a-hw5.dtb sha256 834d4988f9f198cf07dd52be5d5671e739ecc59b547c21c2afb0bc844d40f731
+config  arch/arm64/configs/crownlte-hw5.config sha256 30a210be9447937fbcae83c9e9e242fb6aed6fc9202e4b976dded0d2bc2d2f49
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 99137b0284ab195a2359b6265b1403dc19a7e987d54d546f36b7ef0c63aa511d, shim bbea9590ba9b
+recovery.img sha256 2eb6756cb4ed80db011cf06705a8a61f60c1aaac404b751e9b1060d76a6e5bde (68149248 bytes)
+manifest.json sha256 7691015462b3a1c086c366d8857ba9efda085b8994c9149c5dc430a133cc8675
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw5-r2 (script /mnt/ssd/hw5/pack-hw5-r2.sh, ko /mnt/ssd/hw5/ko-r2)
+Not packed: daily DTB exynos9810-crownlte-hw5.dtb 8519683b37e89ce4b218b832b055e38edb9c6978fe1769a46202bc06b46bc690,
+  gates-open compile check exynos9810-crownlte-romram-v23a-hw5-gates-open.dtb 8b2261d4f54ad6e466cf181daedb7ed3e0ea642d9119ecf3114a53e70d92079c
+hw1-hw4 DTBs byte-identical to their approved builds.

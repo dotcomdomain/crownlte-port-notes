@@ -1,0 +1,14 @@
+SUPERSEDED, 2026-11-19. DO NOT RUN this pack again (modem-m0, recovery c9fd2d0b, kernel e337bfc3f,
+ramdisk build-66).
+
+It ran once on 2026-11-19 and FAILED safely (nothing powered, nothing written):
+- shm_ipc rejected the CP memory map left by the 4.9 boot: its LOG bin lies in the cp_ram_logging
+  reservation after modem_if, and the port demanded every bin inside modem_if. Probe -22, so no
+  /dev/umts_*, rmnet or modem_state.
+- The efs-ro list check refused line 2 (the EFS root's owner, which the vendor rc sets to
+  system:radio at every boot).
+The NV guard passed ("valid").
+
+Replaced by modem-m0-r5 (recovery 81152619, kernel crownlte-modem-1 7ad610baa, ramdisk build-55,
+rom-ram 0fba66e).
+See Documentation/crownlte/modem-1.md, "M0 hardware run and fix round 5".

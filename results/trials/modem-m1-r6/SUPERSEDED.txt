@@ -1,0 +1,12 @@
+SUPERSEDED, 2026-11-19. NEVER RUN this pack (modem-m1-r6, recovery e4635e02, kernel b34f9b49e,
+ramdisk build-58).
+
+Sol R2 of round 6: its kernel did not require ZMB to start where IPC ends (the zero-copy offsets
+are IPC-relative, S18), accepted SBD ring sizes beyond the CP's 16-bit descriptor fields and
+zero-copy slots smaller than the 8-byte offset (S16); its vehicle could re-run the boot-time checks
+after a framework restart.
+
+Replaced by modem-m1-r7 (recovery ebf5e474, kernel crownlte-modem-1 7fa4ca6f0, ramdisk build-69,
+rom-ram e4ce623). The replacement is itself DO NOT RUN until modem-m0-r7 has passed (warm variant)
+and Sol has approved the M1 code, and it may only be run through modem-m1-run.sh.
+See Documentation/crownlte/modem-1.md.

@@ -1,0 +1,19 @@
+hw3 ROM-RAM trial pack (build only, NOT run on the phone)
+
+Kernel: branch crownlte-hw-3 d41662f16, worktree gekko:/mnt/ssd/hw3/src, base 54a8021ff (hw2, Sol-approved).
+  82522e1bc dw_mmc-exynos: Exynos9810 variant with the 4.9 SMU bypass
+  e2b214a1d microSD card rails (S2MPS18 LDO31 0x68 vmmc 2.8 V, LDO2 0x4A vqmmc 3.3/1.8 V) over ACPM,
+            gate G-SD (samsung,sd-rail-update) CLOSED: read only
+  66b507c07 dwmmc2@11500000 at the DT root (vold path), trial/daily DTBs, crownlte-hw3.config (+MMC)
+  d41662f16 Documentation/crownlte/hardware-3.md (OTG/PD/DP and NFC: design only, not in this pack)
+  hw1/hw2 DTBs unchanged (byte-identical). MAX77705 gates G-HAPTIC/G-LED still CLOSED.
+Image   sha256 7309943695bde7bab62b2f552138aeff557b1930d1484bf8a57b82aa9371fdb6
+DTB     exynos9810-crownlte-romram-v23a-hw3.dtb sha256 f30e08b174da19abe4eab8135ae314bf26d6f243b7499243b1037b88d6a08665
+config  arch/arm64/configs/crownlte-hw3.config sha256 716b381d2bdb2b73dd01146e51c71da1f54f7b1c73e8c12c40564bea650f3a00
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 f71a6bf56d5dd48175b04fcf484b70c7b982b51577f88189fea8491ad4e8ab68, shim bbea9590ba9b
+recovery.img sha256 efce0858e4c6031822e5e65a0a4fe8888bcf99b45aab96e9b09fca8f750b22df (68149248 bytes)
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw3 (script /mnt/ssd/hw3/pack-hw3.sh, ko /mnt/ssd/hw3/ko)
+Not packed: daily DTB exynos9810-crownlte-hw3.dtb c5d0f9515da767469f9e0e6cadd9d628acac84b62ecc8ba87a97c2271f4fb7c7,
+  gates-open compile check exynos9810-crownlte-romram-v23a-hw3-gates-open.dtb 75bb4d32af391a457f5a0b6de00f40b95585fad4d1bf984568bc83f9a05f0942

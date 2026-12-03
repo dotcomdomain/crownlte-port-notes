@@ -1,0 +1,18 @@
+trial: audio A6 (BUILD ONLY, not run) = integration-13 r1 (d25685abe, the int13 trial) + the fixes from the first hardware run of the A5/A5b Star-Madera card (eff2-r2, 2026-11-15: "HPOUT2 Digital Volume: limit 48 failed: 1", "failed to register soundcard -16"):
+ 1. the HPOUT2 volume limit: snd_soc_limit_volume() returns the control's put() in 6.12 (1 = value changed; the CS47L93 reset value 0 dB is above the cap): only < 0 fails, the value is read back through the control and the registers are checked as before; a real failure fails closed (quarantine, rail cut, audio blocked, card not registered);
+ 2. CONFIG_SND_DYNAMIC_MINORS=y (selected by the A5 card; 4.9 had it): with static minors capture device 9 of the 4.9 PCM table maps to /dev/snd/timer's minor 33 -> -EBUSY in snd_card_register();
+ 3. CS47L92/93 digital mic on the A side of IN1/IN2 (4.9 inmode 2: IN_MODE set at probe and switched by the IN1L/IN2L mux), the "Illegal inmode" warnings gone, sub mic capture possible;
+ 4. madera-extcon deferral reasons recorded, quarantine check first.
+Unchanged from int13/A5b: amps unbound, HPOUT2 cap -40 dB, speaker gate, no /efs write, PMIC only LDO34 via A3, PLL_AUD never written, int10 audio suspend.
+kernel: crownlte-audio-a6 ca5c984e4 = d25685abe + a90db42cf (cap limit) + 007921201 (dynamic minors, config) + 10dbcfb6c (madera DMIC inmode) + 6a40234b4 (extcon deferral) + ca5c984e4 (Documentation/crownlte/audio-a6.md, tools/testing/crownlte/a6-cap-model.py)
+Image: /mnt/ssd/a6/ko/arch/arm64/boot/Image sha256 ef5fc074c272f52825e24b8b7c757f0edd88f4e44b1b87430285ab285b135c2a
+config: arch/arm64/configs/crownlte-audio-a6.config sha256 29ab86cf7924f8374309a87947d14f1de210f8ae1c467d8ef039163e020f0bad (= crownlte-int13.config + CONFIG_SND_DYNAMIC_MINORS=y + CONFIG_SND_MAX_CARDS=32)
+dtb: exynos9810-crownlte-romram-v23a-int13.dtb sha256 6098aca9437fd9dacc69ac5eb97676d57495f1b692bbb1a97a0f3afffaba4af2 (rebuilt from this tree, byte-identical to int13 r1; all 18 int13 DTBs byte-identical)
+ramdisk: rom-ram/build-37/diagnostic-initramfs.cpio.gz sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (romram-adb-audio, unchanged)
+shim: bbea9590ba9bf57c673cee723e4e6817c08cdea7, loader d75e4649c158670c912ba0765d084276f12bf6336a77cb0c31a59c5c9bcdb6b8
+parent RECOVERY a8198be0, restore RECOVERY 8763860c
+packer: rom-ram/src/pack-rom-ram.py via /mnt/ssd/a6/pack-a6.sh
+recovery.img sha256 beeed4476a152d77f469b4ef146a0d14ab57ea790b15bd59e7f5693c238f81d9 (68149248 bytes)
+manifest.json sha256 b19366dd138d474ce30873b33e61321db85290e88d37574f5752476d1e0e1037
+note: recovery.img contains device data (MAC/BT addresses, sensor and Maxim speaker calibration inside the ramdisk); mode 0600, do not publish.
+run (when tests resume): ROM-RAM procedure as eff2-r2; expected "HPOUT2 Digital Volume: boot value above the cap, clipped to 48", "card \"Star-Madera\" registered at ~21000 ms", no "Illegal inmode", madera-extcon bound (not in devices_deferred), "audio selftest A5: PASS ... capture_paths=5/5 accdet=running" at ~90 s; audio-a6.md section 8.

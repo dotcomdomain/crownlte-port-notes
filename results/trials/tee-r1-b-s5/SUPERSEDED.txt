@@ -1,0 +1,1 @@
+SUPERSEDED 2026-11-16: built before TEE R1 fix round 5 (Sol review R5-S1: the in-flight count is now serialised with the ring publication). Do not run. Use pack-romram-tee-r1-b (recovery 22f06aadeebcdf07c18c5e18342fb51e2e10c1d297161b83816b0b2286cb6bec).

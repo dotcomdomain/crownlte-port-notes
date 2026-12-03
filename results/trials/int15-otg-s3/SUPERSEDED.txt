@@ -1,0 +1,4 @@
+SUPERSEDED - do not run.
+This is the int15 fix-round-2 pack int15-otg as reviewed by Sol R3 (CHANGES, 2026-11-16): kernel crownlte-integration-15 203232a57, Image 6d972361; recovery.img sha256 in PROVENANCE.txt / SHA256SUMS.
+Sol R3 findings fixed in int15 fix round 3: S9 [blocker] an unreadable initial CNFG_00 left the found-on boost check pending without the suspend/session protections; S10 [blocker] the SD late cleanup (and the power-off path) could turn vmmc off while vqmmc stayed on; plus log-only warnings for hardware found on with a gate closed.
+Use the int15 fix-round-3 pack of the same name (int15-otg) instead.

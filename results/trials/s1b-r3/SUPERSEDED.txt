@@ -1,0 +1,1 @@
+SUPERSEDED by ..\s1b-r5 (its S1a reads and S1b clears the r5 AP RTC trail; s1b-r3 would call an armed trail "another owner"). Do not flash.

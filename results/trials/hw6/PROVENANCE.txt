@@ -1,0 +1,25 @@
+hw6 ROM-RAM trial pack (build only, NOT run on the phone).
+
+Kernel: branch crownlte-hw-6 b8bec5972, worktree gekko:/mnt/ssd/hw6/src, base d25685abe (crownlte-integration-13 r1, Sol-approved).
+  22068bb48 exynos9810-sleep: runtime-required EINT wake bits (exynos9810_sleep_wake_require)
+  1ac5fba9a sec_ts_y771: hw6 touch low-power mode and wake gestures (4.9 LPM, DT samsung,hw6-touch-lp)
+            + include/soc/samsung/exynos9810-touch-lp-model.h, tools/testing/crownlte/touch-lp-model-test.sh
+  6fce363ff crownlte-sx9320: grip fail-safe option (DT samsung,grip-fail-safe-grip / sysfs fail_safe, default off = 4.9)
+  b18973a56 DTBs exynos9810-crownlte-romram-v23a-hw6 (trial) / exynos9810-crownlte-hw6 (daily), crownlte-hw6.config (= int13)
+  b8bec5972 Documentation/crownlte/hardware-6.md
+  Item 3 (abox debug files) not done: design in hardware-6.md section 3.
+  New writes: touch IC RAM only (sponge parameters 0x91/0x93, gesture mode 0x39, AOD scan 0x9B, power mode 0xE4,
+  clear events 0x62, sponge read address 0x92). No PMIC/charger/firmware write. Owner gates unchanged and closed
+  (G-SD, G-HAPTIC, G-LED, G-OTG, G-USBC-IRQ, G-NFC-FW, G-NFC-PWR, G-NFC-BL, G-TSP-FW, S-RTC).
+  Test plan: hardware-6.md 1.7 (double tap to wake = Lineage Settings, power HAL writes aod_enable,1) and 2.
+Image   sha256 251e4c959cef48f1b3421faa6df62e44bad565bf980abbef6ab10fe54b01ba9a
+DTB     exynos9810-crownlte-romram-v23a-hw6.dtb sha256 2c70a0842aaaa7a3313ef39a9bde09a08ff69cbcc9ea1e5c781666ca4b8f8890
+config  arch/arm64/configs/crownlte-hw6.config (= crownlte-int13.config)
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 d2520b7bd0c335ff8a3bf188bfa720e5f6b5de2eb24eb6b6b160169a65979fec, shim bbea9590ba9b
+recovery.img sha256 4c7e217b8329b4b1d7f9541a2c938e161fbcce1905f38a0a9eb68ab317ae741a (68149248 bytes)
+manifest.json sha256 450af1addc39ed806c7a201d0f8c499030a4105f43c7281330631e0f38907558
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw6 (script /mnt/ssd/hw6/pack-hw6.sh, ko /mnt/ssd/hw6/ko)
+Not packed: daily DTB exynos9810-crownlte-hw6.dtb d800a2b460796e54d621ad059e7a269527b65a74be41d1af513e16bd1fdb9638.
+int13 DTBs (trial 6098aca9, daily fc257bdb, -rtc f3d5db65, -nfcbl e7ea1ab3) rebuilt byte-identical.

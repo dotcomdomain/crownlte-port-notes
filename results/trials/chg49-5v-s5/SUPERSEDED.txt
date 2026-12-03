@@ -1,0 +1,13 @@
+SUPERSEDED - do not run.
+
+This is chg49-5v r8 (fix round 5; crownlte-chg-49 17fdded55, tests/docs to 9ef218212, recovery.img
+68e88ae2e8fc3d2f6dee576bcc93cb56bbfa7c20df08d7c61c3094d2829f25d1, Image c043a3fc).
+Sol review R6 returned CHANGES: S1 (blocker) at unbind/shutdown an owed G-CHG-RESTART CHG-on was
+set when the input read absent (CHGIN_OK/WCIN_OK clear, DTLS 00, no VBUSDET), with no policy
+supervision afterwards: DETAILS 00 is below UVLO, not disconnected, a source can recover right
+after the reads and power can come after the unbind while the battery is hot; 4.9 clears CHG at
+remove and shutdown. S2 the unbind oracle used the last poll's kick fault, not the one at the unbind.
+
+Replaced by chg49-5v (r9, fix round 6): crownlte-chg-49 0532a80f6 (tests 6e12034e6),
+recovery.img eb217df680b03ad0198ee2c6d6ee83bdc90e73d3cc3afb321fb2b1dd7e99cde9.
+Kept only for reference; gekko copy rom-ram/pack-romram-chg49-5v-r8.

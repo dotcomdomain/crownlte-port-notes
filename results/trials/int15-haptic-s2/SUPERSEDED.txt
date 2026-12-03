@@ -1,0 +1,4 @@
+SUPERSEDED - do not run.
+This is the int15 fix-round-1 pack int15-haptic as reviewed by Sol R2 (CHANGES, 2026-11-16): kernel crownlte-integration-15 d465f5e35, Image 024d0a11; recovery.img sha256 in PROVENANCE.txt / SHA256SUMS.
+Sol R2 findings fixed in int15 fix round 2: S6 [blocker] a USB-C self-test FAIL could leave a boost found on at boot (CNFG_00 OTG|BOOST) uncleared, and the same check for a motor, LED or SD rail found active at boot; S7 the LED blink path enabled LEDEN after a failed current write; S8 the RUN-SHEET SD removal-during-write step needed an expendable card and a filesystem check.
+Use the int15 fix-round-2 pack of the same name (int15-haptic) instead.

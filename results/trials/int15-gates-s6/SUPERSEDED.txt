@@ -1,0 +1,4 @@
+SUPERSEDED - do not run.
+This is the int15 fix-round-5 pack int15-gates as reviewed by Sol R6 (CHANGES, 2026-11-17): kernel crownlte-integration-15 af50f66f9, Image 06aafbdf; recovery.img sha256 in PROVENANCE.txt / SHA256SUMS.
+Sol R6 findings (S16 suspend bound bypassed, S17 no minimum off time, S18 pm_runtime errors ignored) led to the owner decision of int15 fix round 6: the SD power-off-pending latch replaced by a forced safe-order power off and a minimum off time; plus the G-CHG-RESTART CHG-on input re-check (chg-49 Sol R4).
+Use the int15 fix-round-6 pack of the same name (int15-gates) instead.

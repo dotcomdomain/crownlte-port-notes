@@ -1,0 +1,18 @@
+hw2 ROM-RAM trial pack (build only, NOT run on the phone)
+
+Kernel: branch crownlte-hw-2 c3c1ac5b6, worktree gekko:/mnt/ssd/hw2/src, base crownlte-hw-1
+  0227548c3 (hw1 r2, Sol R3 approved). hw2 = items 1-3:
+  638ef21b7 touch sec/tsp cmd interface (G-TSP-FW refused) + S Pen scan-mode hook (0xF3)
+  f01f4c19c thermal parity (4.9 trips, G3D power_allocator, BIG limited frequency, sec_thermistor)
+  ee64aa564 S6E3HA8 mDNIe + lcd/mdnie sysfs (G-PANEL-NVM refused)
+  7cb39965d trial/daily DTBs + crownlte-hw2.config, c3c1ac5b6 Documentation/crownlte/hardware-2.md
+  Items 4-6 (microSD, OTG, NFC) not included. MAX77705 gates G-HAPTIC/G-LED still CLOSED.
+Image   sha256 22cf7cc92ebd7554e057191b1ffa3018a2604c087fb1ba0c4a8bd5cea960a0c2
+DTB     exynos9810-crownlte-romram-v23a-hw2.dtb sha256 5bcad46053f69c05d9c55654d225d6d8820c7325074bdeafedd0fc6cd066deae
+config  arch/arm64/configs/crownlte-hw2.config sha256 32575cc463bae3a1e9192c0e871e1e4c4fa1ab452fc05563210a6e29f9ff33ba
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 c740c870dbc07bc4fc9089d6e7b5af7166c2b6ba4043036f91e5ab8c2283ae2a, shim bbea9590ba9b
+recovery.img sha256 d4054f84592b85568d6b459a06ab41cb111401f73c1cc43b572f5a9206d06955 (68149248 bytes)
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw2 (script /mnt/ssd/hw2/pack-hw2.sh, ko /mnt/ssd/hw2/ko)
+Not packed: daily DTB exynos9810-crownlte-hw2.dtb c0aeb5a17f10cad701060eac725ab48bd3a85e400c87886b1a9cc83f425002f7

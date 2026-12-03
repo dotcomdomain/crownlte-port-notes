@@ -1,0 +1,10 @@
+SUPERSEDED, 2026-11-17. DO NOT RUN this pack (modem-m0-s2, recovery 81e383d9, kernel 9ca9c9173,
+ramdisk build-63).
+
+Replaced by modem-m0 (recovery c9fd2d0b, kernel crownlte-modem-1 e337bfc3f, ramdisk build-66,
+rom-ram 1712210): fix round 2 after Sol R2 = CHANGES.
+- S1: task names are no longer logged (TGID instead).
+- S7: a blind logcat/kmsg capture FAILs.
+- S8/S9: CP stops are confirmed or reported as failed.
+- M1 only: S6, the NV reference barrier.
+See Documentation/crownlte/modem-1.md.

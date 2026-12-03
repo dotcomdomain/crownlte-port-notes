@@ -1,0 +1,13 @@
+SUPERSEDED, 2026-11-17. NEVER RUN this pack (modem-m1-s2, recovery 9b54c28f, kernel 9ca9c9173,
+ramdisk build-64).
+
+Its only NV protection was rild's checksum, which an all-zero NV passes (Sol R2 S6).
+
+Replaced by modem-m1 (recovery 5aa48ac5, kernel crownlte-modem-1 e337bfc3f, ramdisk build-67,
+rom-ram 1712210).
+- S6: the CP is powered only if the EFS copy's nv_data.bin equals the 4.9 reference taken by
+  modem-m1-run.sh.
+- Also includes the fixes for S1, S7, S8 and S9.
+The replacement is itself DO NOT RUN until modem-m0 has passed and Sol has approved the M1 code, and
+it may only be run through modem-m1-run.sh.
+See Documentation/crownlte/modem-1.md.

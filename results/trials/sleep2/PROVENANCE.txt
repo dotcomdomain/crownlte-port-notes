@@ -1,0 +1,21 @@
+crownlte-sleep-2 (gekko /mnt/ssd/sleep2/src) at a1c8d0fd2, on crownlte-sleep-1 r2 c62845115 (Sol R3 approved). BUILD-ONLY: not run on the phone, not reviewed yet.
+Design, every write and gate, test plan, risks: Documentation/crownlte/sleep-2.md.
+
+What it is: sleep-1 r2 (int10 r4 + daily system sleep, mem_sleep default s2idle, PMIC RTC wake alarm OFF) +
+ - the 4.9 screen off/on for Android blank (FBIOBLANK) and system suspend, domain level: panel display off + sleep in, DECON stop, dsim_reg_stop, MIPI PHY isolation (PMU 0x70c bit 0), pd-dpu off via cal_pd_control(0xb1380004) with the DTZPC SMC (need_smc 0x16010204); screen on = full re-init in the 4.9 order with SBoot's DSIM/DPHY/DECON/DSC values recorded at the first screen off; failure = display dark + retry (1/4/16/64 s, then 5 min), never a hang;
+ - touch: sensing stops/starts with the screen (SENSE_OFF 0x11 / SENSE_ON 0x10, no rail change);
+ - brightness control: the 4.9 table-mode PANEL_SET_BL_SEQ for every level (gamma computed from the panel MTP by the 4.9 dimming.c, host-verified bit for bit against all 87 rows the 4.9 kernel printed for this panel), floor 20000 as the owner's 4.9 (0f2943f3), brightness 0 before the screen off, volatile panel registers only, rate-limited (20 ms), DT MTP cross-check;
+ - sleep-1 deep-sleep display veto lifted when the DPU domain is off (hardware check kept);
+ - TRIAL at 200 s uptime: screen dims, dark 5 s, back; 5 s later dark ~10 s (DPU system PM callbacks run in between), back. Log: "display power: trial 1 ...: PASS", "trial 2 ...: PASS", "trial done: 2 PASS 0 FAIL".
+NO PMIC WRITE. Real system sleep (s2idle/deep) still needs the GPU system-sleep fix crownlte-gpu-pm-1 merged first (bound Mali vetoes every suspend); the 200 s trial and screen blank do not.
+
+Commits (on c62845115): f56e3a2d3 sleep gate model + display notifier API; 3f80cfba7 dpu_power (4.9 screen off/on); bc1f849fd touch sensing follows the screen; 2a937aac8 DTS (sleep2 dtsi, trial + daily DTBs) + crownlte-sleep2.config; 8ec82885c register gate + lifetime fixes; 09b4f5c7b panel49 (4.9 dimming + tables + brightness engine, host test); 23d5cb13f brightness control; 79c6f16b1 DT brightness opt-in; a1c8d0fd2 doc.
+
+Build: full Image, 0 warnings outside the pre-existing vendor bcmdhd_101_16 (73, as the sleep-1 baseline); re-make at a1c8d0fd2 compiles nothing. W=1 (forced) 0 warnings on drivers/video/fbdev/exynos/dpu_9810/ (incl. panel49/), sec_ts_y771.o, exynos9810-sleep.o. Host tests: e9810-sleep-test.sh 125 checks 0 failures; panel-brt-test.sh 198 checks 0 failures (44701 levels built).
+KO /mnt/ssd/sleep2/ko: Image a3f7ea7deb6c3bb96e0e3a5e480550d0bf8c4a9acdf5f8502c1a3a789f3b2e0b, config crownlte-sleep2.config dcceff371fcbcab94c478f1427a654a1e662c92d5c13541235bde0b13cf2c708 (= sleep-1).
+DTB trial exynos9810-crownlte-romram-v23a-sleep2 c51b0466be8f97ad682e2cad1338c1514bc39b327df55c4768a68275f9ce717d (packed); DTB daily exynos9810-crownlte-sleep2 e37225cbe538840d202319df0b6b24c592ad955b9bca06943d81cb3134599fdb (built, not packed).
+ramdisk rom-ram/build-37 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3. shim bbea9590ba9bf57c673cee723e4e6817c08cdea7, loader 51c4c9af (manifest), parent a8198be0, restore RECOVERY 8763860c.
+Packer /mnt/ssd/sleep2/pack-sleep2.sh -> gekko rom-ram/pack-romram-sleep2.
+recovery.img sha256 342b395ae79202bcd1c89c362ce413e615797e342ec55cff844654c9203ca9fc (68149248 bytes); manifest.json 634f13b9991904bb9333825c5cbf7a0117bb7e5dd560b1f9916a4b952aedf899. Contains device data (MACs, calibration): do not publish.
+
+Tests (sleep-2.md section 8): T0 boot lines; the 200 s trial; T1 Android blank x20; T2 brightness slider; T-S system sleep only after crownlte-gpu-pm-1. Recovery: Power + Vol Down, /sys/fs/pstore/pmsg-ramoops-0 from 4.9, restore RECOVERY 8763860c.

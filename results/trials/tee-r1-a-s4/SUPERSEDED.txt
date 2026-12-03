@@ -1,0 +1,1 @@
+SUPERSEDED 2026-11-16: built before TEE R1 fix round 4 (Sol review R4-S6: the final STOP check moved to NQ admission, ordered with the latch). Do not run. Use pack-romram-tee-r1-a (recovery c07fcd2f610cf6d9d9e872f96fab5d3bec5f9a204c7ddce252ffd5cea875c944).

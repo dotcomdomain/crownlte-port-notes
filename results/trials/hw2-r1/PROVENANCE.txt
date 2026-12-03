@@ -1,0 +1,17 @@
+hw2 r1 ROM-RAM trial pack (build only, NOT run on the phone)
+
+Kernel: branch crownlte-hw-2 6de51d682, worktree gekko:/mnt/ssd/hw2/src. hw2 (c3c1ac5b6) + Sol R1 fixes:
+  20f945e38 touch: all hw2 touch behaviour behind DT samsung,hw2-touch-cmd (hw2-touch.dtsi), 4.9 sec_cmd
+            queue/busy/exit, dead-zone restore, malformed params rejected, managed cleanup, Kconfig/IS_REACHABLE
+  201d3cb30 mDNIe: confirmed level-key off (bounded, then failed state until panel reset), RDDPM before any keyed write
+  6de51d682 Documentation/crownlte/hardware-2.md section 3b
+  hw1 DTBs unchanged (byte-identical). MAX77705 gates G-HAPTIC/G-LED still CLOSED. Items 4-6 not included.
+Image   sha256 7d06de67e74f83c0d5eb2425bfa186f0b2f144dd92a8980d44827c69393698bc
+DTB     exynos9810-crownlte-romram-v23a-hw2.dtb sha256 5e5cd3f4d5ccb2f3a747bf4c8320e62c8ae4ae8e8f99ead8b830e0b2b8a0ef11
+config  arch/arm64/configs/crownlte-hw2.config sha256 32575cc463bae3a1e9192c0e871e1e4c4fa1ab452fc05563210a6e29f9ff33ba (unchanged)
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 d8b0657668d4dfbfdd26480dc65830e7fe9880e93860c2c4b9f8d872050846ee, shim bbea9590ba9b
+recovery.img sha256 e4a546e48195b725eba094dcc2d7797d590953c7ba149bf1a6a6887de26de215 (68149248 bytes)
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw2-r1 (script /mnt/ssd/hw2/pack-hw2-r1.sh, ko /mnt/ssd/hw2/ko-r1)
+Not packed: daily DTB exynos9810-crownlte-hw2.dtb ac7ef6c282a94c933e1ccd44a81e1f0ded61f4b7a52859a0d3a86fc4650dc0ff

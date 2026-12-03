@@ -1,0 +1,13 @@
+SUPERSEDED - do not run.
+
+This is chg49-5v r6 (fix round 2; crownlte-chg-49 a558f7c7e, tests/docs to 5e5693cd6, recovery.img
+a0d397c45091ddd590a582250b076b9c25fa1ee1bafe268931d842511c16a1e0, Image a2906352).
+Sol review R3 returned CHANGES: S9 (blocker) the recovery set CNFG_00 CHG before the complete kick
+limits were applied (G-CHG-CV closed, a swelling top-up: CHG on with CV 4350 mV) and did not re-check
+the input right before the CHG-on; S8 the test harness still skipped worker invariants around events
+and checked the recovery CV only with G-CHG-CV open; S10 a boot with the USB-C boost on stopped
+charging for the whole boot.
+
+Replaced by chg49-5v (r7, fix round 3): crownlte-chg-49 2329a8050,
+recovery.img fedafc785ae89ca6c20997e81edd498b216cd7e223134a58fb24d66300e24871.
+Kept only for reference; gekko copy rom-ram/pack-romram-chg49-5v-r6.

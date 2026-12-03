@@ -1,0 +1,3 @@
+SUPERSEDED - do not run.
+Interim int15 fix-round-1 pack int15-haptic (kernel crownlte-integration-15 f9c344c04, Image 744ae814), built before the shared CHG_CNFG lock was extended to CNFG_02 (chg-49 Sol R2 S7: the OTG CNFG_02[7:6] RMW and the charger CNFG_02[5:0] RMW were not serialized). Never reported or run.
+Use the final fix-round-1 pack of the same name (int15-haptic) instead.

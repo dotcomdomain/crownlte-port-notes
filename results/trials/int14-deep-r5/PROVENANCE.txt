@@ -1,0 +1,5 @@
+Integration 14 r5 trial with mem_sleep default DEEP: = int14-r5 with only samsung,mem-sleep-default = "deep" on /exynos9810-sleep (flattened check: exactly 1 property differs from the int14-r5 DTB, deepcheck.py PASS; dt-bus-check 0 findings). For the attended session: Android autosleep (no root shell) enters the default mem_sleep.
+crownlte-integration-14 523e42c76 (the two -deep DTS files) on code 975cc02c6 = int14 r5 (G-CHG-RESTART open, Sol R4 fixes); Image c58d97bed2a045dd290979d95b4ffdda6f2442deb6ffcaa9f04258d9e94db60a (the int14-r5 Image), config de8e1bb6.
+DTB exynos9810-crownlte-romram-v23a-int14-deep 825f41ed2acf1cb37d3e17b1863f5bdd2d73b7a75999e5225d8bdccf0b2ac254.
+Ramdisk rom-ram/build-41 9c899d792103106853ad0ca181560c7e8755d4a0e4ca6ce88ca63a4574b27ad5. shim bbea9590ba9bf57c673cee723e4e6817c08cdea7. recovery.img 68149248 bytes. Contains device data: do not publish. Build-only.
+Pack rom-ram/pack-romram-int14-deep-r5: recovery.img sha256 9586f1610170021291970da3b392caaa6601a527c2a74dfbf7f0bfdd40ca0dcb; manifest.json 22222d38ff15d66a87672ba08ab219551522b7b429c26e1bbec5099a7ec1ac93.

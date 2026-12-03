@@ -4,7 +4,9 @@ param(
   [string]$HostMac = '02-43-52-4E-39-48',   # NCM host_addr set by the ROM-RAM PID1 (ADB=1 builds)
   [int]$Port = 5555,
   [switch]$Root,          # also run `adb root` (works only with an ADB_ROOT=1 build)
-  [switch]$FindOnly       # only locate the adapter / probe TCP; never run adb
+  [switch]$FindOnly,      # only locate the adapter / probe TCP; never run adb
+  [int]$CallTimeoutSec = 30,  # every adb call is killed after this long (modem R12 S50)
+  [switch]$CallTest       # test hook: one bounded `adb get-state` with -Adb, then exit
 )
 # ROM-in-RAM ADB=1 helper. Finds the phone's USB NCM adapter (in-box UsbNcm driver),
 # probes adbd at [fe80::1%<ifIndex>]:5555 (IPv6 link-local, available at once) and
@@ -35,6 +37,26 @@ function Test-Tcp([string]$ip, [int]$port) {
   } catch { return $false } finally { if ($c) { $c.Close() } }
 }
 
+# One adb call, bounded by $CallTimeoutSec (modem R12 S50): adb connect / get-state / shell can
+# hang on a half-open NCM link; on timeout the adb process is killed and a TIMEOUT text returned.
+# Arguments are passed as before (an argument with blanks or quotes is quoted as one argument).
+function A([string[]]$a) {
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = $Adb
+  $psi.Arguments = ($a | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -join ' '
+  $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
+  $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
+  $p = [System.Diagnostics.Process]::Start($psi)
+  $out = $p.StandardOutput.ReadToEndAsync(); $err = $p.StandardError.ReadToEndAsync()
+  if (-not $p.WaitForExit($CallTimeoutSec * 1000)) {
+    try { $p.Kill() } catch { }
+    return "TIMEOUT after ${CallTimeoutSec}s: adb $($a -join ' ')"
+  }
+  $p.WaitForExit()
+  return ($out.Result + $err.Result).Trim()
+}
+if ($CallTest) { Log ("call: " + (A @('get-state'))); exit 0 }
+
 $lastState = ''; $target = $null
 while ($sw.Elapsed.TotalSeconds -lt $TimeoutSec -and -not $target) {
   $ad = Find-Adapter
@@ -59,8 +81,6 @@ $serial = if ($target.Contains(':')) { "[$target]:$Port" } else { "${target}:$Po
 Log "PASS tcp $serial answers"
 if ($FindOnly) { exit 0 }
 
-# PS 5.1: native stderr under 'Stop' would throw NativeCommandError; collect it instead.
-function A([string[]]$a) { $ErrorActionPreference = 'Continue'; $o = & $Adb @a 2>&1 | Out-String; return $o.Trim() }
 $o = A @('connect', $serial); Log "adb connect: $o"
 for ($i = 0; $i -lt 10; $i++) {
   $st = A @('-s', $serial, 'get-state')

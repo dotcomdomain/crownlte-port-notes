@@ -1,0 +1,10 @@
+SUPERSEDED, 2026-11-19. DO NOT RUN this pack again (modem-m0-r7, recovery eccba0fd, kernel 7fa4ca6f0,
+ramdisk build-68).
+
+It ran once on 2026-11-19 (05:35-05:47): warm PASS on every line of the M0 verdict, with F1 again
+(system_server JNI weak global table overflow at about 574 s, 2.7 s before the teardown; a
+recorded finding). It does not qualify M1: round 8 changed the kernel (S24).
+
+Replaced by modem-m0-r8 (recovery d8aca0f2, kernel crownlte-modem-1 bcc34d087, ramdisk build-70,
+rom-ram fd71519). M1 needs a warm PASS of modem-m0-r8 with the NV guard passing.
+See Documentation/crownlte/modem-1.md, "M0 r7 hardware run and fix round 8".

@@ -1,0 +1,23 @@
+*** OWNER GATE S-RTC: DO NOT RUN WITHOUT THE OWNER'S EXPLICIT GO. This image writes S2MPS18 PMIC registers. ***
+*** PREREQUISITE (Sol R2-S8): the bound Mali driver vetoes every system suspend (mali_exynos9810_platform.c:67-74); T3 needs the GPU system-sleep fix (crownlte-gpu-pm-1, in progress) merged first. ***
+
+crownlte-sleep-1 r2 (gekko /mnt/ssd/sleep/src) at c62845115, on crownlte-integration-10 r4 4bce5d125. BUILD-ONLY: not run on the phone; r2 not re-reviewed yet. OWNER PHONE TESTS ARE PAUSED.
+Commits and changes: see ../sleep1-r2/PROVENANCE.txt (same Image). Design: Documentation/crownlte/sleep-1.md (section 7 = OWNER GATE S-RTC, 15 = Sol R1, 16 = Sol R2).
+
+This pack: sleep1-rtc r2 = the sleep1 r2 DTB (incl. the display retention trial) + samsung,rtc-wake-alarm on the PMIC node, the PMIC interrupt (gpa0-1, level low, pins function 0xf pud 3 drv 3); deep sleep also requires the PMIC EINT (0x60c bit 1).
+PMIC writes (unchanged since r0; sealed ACPM write policy, exact values, each read back):
+- RTC UPDATE 0x02: probe base | RUDR (0x01) or | AUDR (0x10); WAKE and the other static bits unchanged; WUDR/FREEZE refused.
+- RTC alarm 0 A0SEC..A0YEAR 0x0c-0x12: the alarm (enable bit 7 on all or none), read back via RUDR.
+- PMIC INT1M 0x07, INT3M..INT7M 0x09-0x0d: 0xff. PMIC INT2M 0x08: 0xff, then 0xfb (RTCA0 only). TOP INTSRC_MASK 0x02: 0xff, then 0xfe (PMIC source). All 0xff again on any failure, at shutdown, and before the IRQ is released on a failed probe or unbind.
+- Reads with a side effect: INT1..INT7 (clear on read) in the PMIC IRQ handler, as 4.9.
+Never written: the RTC time, alarm 1, WTSR/SMPL, CTRL, CAPSEL, OSCCTRL, PWRONSRC/OFFSRC, CTRL1-3, any buck/LDO register.
+Wake policy: a failed PMIC wake arm refuses the suspend; enabled alarms are refused (-EIO) while it stays broken; r2 (R2-S1): before refusing, the RTC retries the arm (enable_irq_wake + disable_irq_wake, balanced) and clears the latch on success, so a transient failure recovers without reaching the PMIC suspend callback.
+Reversible: a later 4.9 boot rewrites every PMIC mask at its probe; alarm 0 is overwritten by the next alarm; strobes self-clear.
+
+Build: as ../sleep1-r2 (Image d0e0c560e2778c0c2b85bb83819ed4e27212b346e2006698315ea647cc40f875, config dcceff37, W=1 0 warnings on the r2 files, host test 102/0).
+DTB exynos9810-crownlte-romram-v23a-sleep1-rtc f9c74d5c04ef189331fa0005b4a30cbf36e0ad128b169672ac7348e166668bdd (= r1).
+ramdisk rom-ram/build-37 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3. shim bbea9590ba9bf57c673cee723e4e6817c08cdea7, loader 4e552027 (manifest), parent a8198be0, restore RECOVERY 8763860c.
+Packer /mnt/ssd/sleep/pack-sleep1-r2.sh -> gekko rom-ram/pack-romram-sleep1-rtc-r2.
+recovery.img sha256 fe40dff1f5ef8cf3dfbfabe2f8d5b8e1eb6318f85e356dd7b58f97ae3b0dafe5 (68149248 bytes); manifest.json 117f0d6b2f6af067443442f0bada599c10f594a0fda30d936c204189249b080c. Contains device data: do not publish.
+
+Test T3 (sleep-1.md 11.3): only after the GPU prerequisite, T1/T2 pass and the owner's S-RTC go, owner present.

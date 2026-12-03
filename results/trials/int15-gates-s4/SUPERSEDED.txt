@@ -1,0 +1,4 @@
+SUPERSEDED - do not run.
+This is the int15 fix-round-3 pack int15-gates as reviewed by Sol R4 (CHANGES, 2026-11-16): kernel crownlte-integration-15 a0b62b289, Image aa40a2af; recovery.img sha256 in PROVENANCE.txt / SHA256SUMS.
+Sol R4 findings fixed in int15 fix round 4: S11 the SD rail shutdown went ahead when the clock stop failed; S12 the docs mixed verified facts and circuit assumptions, and the G-SD promotion criteria were missing; S13 the closed-gate warnings were once per instance, not per boot; plus the owner S9 policy (backoff up to 60 s, once-per-minute log, sysfs status).
+Use the int15 fix-round-4 pack of the same name (int15-gates) instead.

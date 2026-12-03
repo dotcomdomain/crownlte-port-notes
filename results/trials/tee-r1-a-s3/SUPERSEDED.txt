@@ -1,0 +1,1 @@
+SUPERSEDED 2026-11-16: built before TEE R1 fix round 3 (Sol review R3-S3/S4/S5: STOP latched before the SWd line is printed, and re-checked as the last step before every SWd start, including the GP open and after queue_lock). Do not run. Use pack-romram-tee-r1-a (recovery 82906f2c2b0456d18319dc47f11dcc3ca309204851b708da1019a857ce7271e4).

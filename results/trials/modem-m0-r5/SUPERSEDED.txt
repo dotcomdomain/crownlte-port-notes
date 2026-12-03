@@ -1,0 +1,13 @@
+SUPERSEDED, 2026-11-19. DO NOT RUN this pack again (modem-m0-r5, recovery 81152619, kernel 7ad610baa,
+ramdisk build-55).
+
+It ran once on 2026-11-19 (03:24-03:37): every kernel and safety line PASS (warm MEM0 table with
+the 4.9 values, discovery, mailbox, probe PASS 41, modem-check boot/late PASS, NV guard valid), but:
+- "efs-ro: list line 25 rejected" (FactoryApp/gyro_cal_data, a live calibration file that 4.9's
+  sensor hub driver rewrites in place), and the calibration import ran after the failed check;
+- Sol R1 of round 5: S1 (an undersized IPC window from a retained table was not refused), S2-S5,
+  S8, S9.
+
+Replaced by modem-m0-r6 (recovery 3b432419, kernel crownlte-modem-1 b34f9b49e, ramdisk build-57,
+rom-ram 2c06822).
+See Documentation/crownlte/modem-1.md, "M0 r5 hardware run and fix round 6".

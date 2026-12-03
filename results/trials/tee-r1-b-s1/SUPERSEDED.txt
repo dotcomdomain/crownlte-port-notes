@@ -1,0 +1,1 @@
+SUPERSEDED 2026-11-16: built before the TEE R1 Sol review R1 fixes (S1 SWd log reader double fetch, S2 counter levels, S3 stop gates). Do not run. Use pack-romram-tee-r1-b (recovery eb8853f0c18930f873a02d21eaff73a76f3b2d1248193409c05238cab7039ee8).

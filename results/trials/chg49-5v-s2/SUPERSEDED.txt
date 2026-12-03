@@ -1,0 +1,13 @@
+SUPERSEDED - do not run.
+
+This is chg49-5v r5 (fix round 1; crownlte-chg-49 d91642dd1 + doc 058570930, recovery.img
+9bce36087f2bd925d0aee32f8a9cbac587642f124199cd8f120aebeee6d62140, Image e05ae141).
+Sol review R2 returned CHANGES: S7 (blocker) CNFG_02 shared with integration-15's USB-C boost
+without the shared lock, and a poll inside the boost's OTG_ILIM setup/restore windows read the
+boost's bits as foreign and stopped charging for the boot; S6 and S8 harness coverage (event
+order, the real sample, invariants after every AICL worker run); and the adopted bounded recovery
+of transport-only failures.
+
+Replaced by chg49-5v (r6, fix round 2): crownlte-chg-49 a558f7c7e,
+recovery.img a0d397c45091ddd590a582250b076b9c25fa1ee1bafe268931d842511c16a1e0.
+Kept only for reference; gekko copy rom-ram/pack-romram-chg49-5v-r5.

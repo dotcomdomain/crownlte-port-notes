@@ -1,0 +1,34 @@
+hw6 r1 ROM-RAM trial pack (build only, NOT run on the phone). Replaces hw6 (Sol R1 = CHANGES, S1-S7 fixed).
+
+Kernel: branch crownlte-hw-6 67489fc5d, worktree gekko:/mnt/ssd/hw6/src, base d25685abe (crownlte-integration-13 r1, Sol-approved).
+  22068bb48 exynos9810-sleep: runtime-required EINT wake bits (exynos9810_sleep_wake_require)
+  1ac5fba9a sec_ts_y771: hw6 touch low-power mode and wake gestures (4.9 LPM, DT samsung,hw6-touch-lp)
+            + include/soc/samsung/exynos9810-touch-lp-model.h, tools/testing/crownlte/touch-lp-model-test.sh
+  6fce363ff crownlte-sx9320: grip fail-safe option (DT samsung,grip-fail-safe-grip / sysfs fail_safe, default off = 4.9)
+  b18973a56 DTBs exynos9810-crownlte-romram-v23a-hw6 (trial) / exynos9810-crownlte-hw6 (daily), crownlte-hw6.config (= int13)
+  b8bec5972 Documentation/crownlte/hardware-6.md
+  r1 (Sol R1 on b8bec5972, S1-S7):
+  ab06570fe touch-lp model (wanted vs applied flags/0x9B/rect, wake policy, storm mask, suspend decision,
+            held home key) + host test (each fix reverted fails it) + hw6-order-check.sh
+  4abd2a545 sec_ts_y771: S1 commands under screen_lock, re-entry/sync until the IC matches; S2 suspend refused
+            up to 2x then SENSE_OFF fallback (sysfs lp_fallback); S3 wake by policy; S4 rect at every AOD entry;
+            S5 held KEY_HOMEPAGE released; S6 storm mask disarms the wake, bounded recovery
+  16d1086dc crownlte-sx9320: fail-safe policy read before the input/sysfs interfaces (S7)
+  67489fc5d Documentation/crownlte/hardware-6.md r1 (section 5 ledger)
+  DTBs unchanged from hw6.
+  Item 3 (abox debug files) not done: design in hardware-6.md section 3.
+  New writes: touch IC RAM only (sponge parameters 0x91/0x93, gesture mode 0x39, AOD scan 0x9B, power mode 0xE4,
+  clear events 0x62, sponge read address 0x92). No PMIC/charger/firmware write. Owner gates unchanged and closed
+  (G-SD, G-HAPTIC, G-LED, G-OTG, G-USBC-IRQ, G-NFC-FW, G-NFC-PWR, G-NFC-BL, G-TSP-FW, S-RTC).
+  Test plan: hardware-6.md 1.7 (double tap to wake = Lineage Settings, power HAL writes aod_enable,1) and 2.
+Image   sha256 e3fa47549b1e5f33253c192e0e754b0c5861ddc0bd72d12f84d8f569032dd3c1
+DTB     exynos9810-crownlte-romram-v23a-hw6.dtb sha256 2c70a0842aaaa7a3313ef39a9bde09a08ff69cbcc9ea1e5c781666ca4b8f8890
+config  arch/arm64/configs/crownlte-hw6.config (= crownlte-int13.config)
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 cc761b4c397cfdb2b285fe7b408b2e45c3eaaf4b0ba3761fd0642165513cc8f2, shim bbea9590ba9b
+recovery.img sha256 8aef5a7a4c9db4a9f590fb460d659060fe74ed0813aa090f676d95007bfb627c (68149248 bytes)
+manifest.json sha256 eee3a5e17e4b61aa0ca0ed3cf0a5c1664e6210da49a2186d4017ef9441f292c9
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw6-r1 (script /mnt/ssd/hw6/pack-hw6-r1.sh, ko /mnt/ssd/hw6/ko-r1)
+Not packed: daily DTB exynos9810-crownlte-hw6.dtb d800a2b460796e54d621ad059e7a269527b65a74be41d1af513e16bd1fdb9638.
+int13 DTBs (trial 6098aca9, daily fc257bdb, -rtc f3d5db65, -nfcbl e7ea1ab3) rebuilt byte-identical.

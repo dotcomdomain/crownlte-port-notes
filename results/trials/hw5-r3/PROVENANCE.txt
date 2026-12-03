@@ -1,0 +1,30 @@
+hw5 r3 ROM-RAM trial pack (build only, NOT run on the phone). Replaces hw5-r2. Owner gate G-NFC-BL CLOSED.
+
+Kernel: branch crownlte-hw-5 78bf2b82d, worktree gekko:/mnt/ssd/hw5/src, base e39d45008 (hw4 r2, Sol-approved).
+  hw5:  f182263d5 9ee26bd4b 6f12e84d4 c6b6ee1cf 83ef304f4 252ca29b0 2497bbe53
+  r1:   7b3ee4a83 1303d6b61 cd68514e1 81fd94c2e (Sol R2 APPROVED at 81fd94c2e)
+  e9103c6b7 doc section 11 (firmware comparison research); e87950419 R2-S4 (resolved in Sol R3)
+  r2:   dde0c0847 (G-NFC-BL filter + host test) 8ae82b6fa (DT) f142f78c3 (doc section 12)
+  r3 (Sol R3 on f142f78c3):
+  58922ff7b crownlte-sec-nfc: command 1 sent as one bus attempt (adapter retries off for it, R3-S1);
+            deadline checked after the copy, right before each transfer (R3-S2); host test cases
+  492c8c799 DT: G-NFC-BL is an owner gate: closed in the hw5 trial and daily DTBs (byte-identical
+            to r1), open only in exynos9810-crownlte-romram-v23a-hw5-nfcbl (R1-S1)
+  78bf2b82d hardware-5.md: precise G-NFC-BL guarantee (4.9-equivalent exposure: only the exact
+            command-1 packet the same HAL sends at every 4.9 NFC start; every update/erase/write
+            command the HAL knows blocked; command 1's effect inside the bootloader NOT proven), r3 table
+Image   sha256 091b1ea54c99afb9f164167c9e0c28afe8f28bb535e71b91d973c7f4dcf47a5e
+config  arch/arm64/configs/crownlte-hw5.config sha256 30a210be9447937fbcae83c9e9e242fb6aed6fc9202e4b976dded0d2bc2d2f49
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+Other DTBs (not packed): daily exynos9810-crownlte-hw5.dtb 3a748676816f8d3ebeec39b75a1ca090c7ace71153c22afdd5ed5f75cf6c069d
+  (G-NFC-BL closed, = r1), gates-open compile check 8da83fb5f5a1c3399751634e31fcd6263c6a5fa8522590bdb76b31d44d416dfa.
+  hw1-hw4 DTBs byte-identical to their approved builds. Host test sec-nfc-bl-test.sh: 52534927 checks, 0 failures.
+Gates: ALL CLOSED: G-NFC-BL (owner gate), G-NFC-FW, G-NFC-PWR, G-SD, G-HAPTIC, G-LED, G-OTG, G-USBC-IRQ.
+  NFC cannot be switched on in Settings (bootloader mode refused), as in r1. Trial DTB runs the NCI self-test
+  (hardware-5.md 12.6 step 3). For NFC with G-NFC-BL use hw5-r3-nfcbl, only after the owner opens that gate.
+DTB     exynos9810-crownlte-romram-v23a-hw5.dtb sha256 588becb4ac114125bd11ac87011a23bde6a092580217290c85443f74200adc15 (= r1)
+Loader  sha256 df403f07308e1bc63994bbf577ef082a00e40a20cf7c4dcc9014fa182d2a2583, shim bbea9590ba9b
+recovery.img sha256 896d4768ab454c91cf5f887e1853a5f4ae4e038d4f3a9228e446be0bb8885920 (68149248 bytes)
+manifest.json sha256 006a2cb270243c032fa13252c3932bf817d05e2230e2e292d71cc9cd462b0c57
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw5-r3 (script /mnt/ssd/hw5/pack-hw5-r3.sh, ko /mnt/ssd/hw5/ko-r3)

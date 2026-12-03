@@ -1,0 +1,18 @@
+hw2 r2 ROM-RAM trial pack (build only, NOT run on the phone)
+
+Kernel: branch crownlte-hw-2 671d33754, worktree gekko:/mnt/ssd/hw2/src. hw2 r1 (6de51d682) + Sol R2 fixes:
+  932cd3077 touch: command ownership vs execution (result read waits for a dispatch), empty params rejected,
+            S Pen work requeued only while live under mode_lock
+  a250d786a dpu: outstanding level keys (dpu_dev.panel_keys_left) gate every panel command window;
+            only the recovery proceeds, its reset pulse clears them
+  671d33754 Documentation/crownlte/hardware-2.md section 3c
+  hw1 DTBs unchanged (byte-identical). MAX77705 gates G-HAPTIC/G-LED still CLOSED. Items 4-6 not included.
+Image   sha256 d21bcb1e2df190758934074818fdc8f8634e8601d7a0f4039414fd3ddfd3c001
+DTB     exynos9810-crownlte-romram-v23a-hw2.dtb sha256 5e5cd3f4d5ccb2f3a747bf4c8320e62c8ae4ae8e8f99ead8b830e0b2b8a0ef11 (unchanged)
+config  arch/arm64/configs/crownlte-hw2.config sha256 32575cc463bae3a1e9192c0e871e1e4c4fa1ab452fc05563210a6e29f9ff33ba (unchanged)
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 ee70ea2d9cfc4084ff56f0088b5ca94e50db735e221bbc1ab0fb29a5acbe4a95, shim bbea9590ba9b
+recovery.img sha256 2133a4d74a93f237ba6e640f1a1cd6cfed80ea5ffd360f24aedac6c3726e9cfa (68149248 bytes)
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw2-r2 (script /mnt/ssd/hw2/pack-hw2-r2.sh, ko /mnt/ssd/hw2/ko-r2)
+Not packed: daily DTB exynos9810-crownlte-hw2.dtb ac7ef6c282a94c933e1ccd44a81e1f0ded61f4b7a52859a0d3a86fc4650dc0ff

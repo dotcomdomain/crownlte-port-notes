@@ -1,0 +1,11 @@
+SUPERSEDED, 2026-11-19. NEVER RUN this pack (modem-m1-r7, recovery ebf5e474, kernel 7fa4ca6f0,
+ramdisk build-69).
+
+Sol R3 of round 7: its NV watch stopped after 18 polls (about 572 s), before the 575 s teardown, so
+a late NV fallback line could escape (S22); its kernel accepted DL zero-copy rings of 0 or 1 slots
+(S24); the copy check's exemption did not require every K use to target the canonical slot (S23).
+
+Replaced by modem-m1-r8 (recovery e1929131, kernel crownlte-modem-1 bcc34d087, ramdisk build-71,
+rom-ram fd71519). The replacement is itself DO NOT RUN until modem-m0-r8 has passed (warm variant,
+NV guard passing) and Sol has approved the M1 code, and it may only be run through modem-m1-run.sh.
+See Documentation/crownlte/modem-1.md.

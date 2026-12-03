@@ -1,0 +1,22 @@
+hw4 ROM-RAM trial pack (build only, NOT run on the phone)
+
+Kernel: branch crownlte-hw-4 d90ccf8a0, worktree gekko:/mnt/ssd/hw4/src, base 623d1b257 (hw3 r1, Sol-approved).
+  88c56f454 dw_mmc: vqmmc reference kept only on a provider refusal (-EPERM, rail still on) (Sol R2-S1)
+  75d2b9c7a phy-exynos9810-usbdrd: host/device UTMI+ settings via set_mode (4.9 config_host_mode + host tune)
+  7d1afbdaa max77705 USB-C (muic@25): read-only role detection, dwc3 role switch,
+            OTG VBUS boost behind gate G-OTG (CLOSED), MCU interrupt behind gate G-USBC-IRQ (CLOSED, polled)
+  8b21f5cfc DT: dwc3 at the 4.9 path (10c00000.usb/10c00000.dwc3, otg, role switch, default peripheral);
+            crownlte-hw4.config (+USB host, XHCI, role switch, DWC3 dual role, storage/UAS, HID)
+  d90ccf8a0 Documentation/crownlte/hardware-4.md (every write + gate, test plan; NFC not in hw4)
+  hw1/hw2/hw3 DTBs unchanged (byte-identical). Gates G-SD, G-HAPTIC, G-LED, G-OTG, G-USBC-IRQ all CLOSED.
+Image   sha256 37bf9d89e61c145de6c020b87b74ecc3c9e058d43ec133b2bddb687234a14909
+DTB     exynos9810-crownlte-romram-v23a-hw4.dtb sha256 e1d7bddbb8566828ed5b3dc94277059e5d7b7984a4835d39f0195282a08fbaa4
+config  arch/arm64/configs/crownlte-hw4.config sha256 788f731065fddb5e208caea9c6f7981299a22b1b5e05da104c32799880011204
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 5e33951c5c4a0aa60bfb71476155d47a1a850a6b738e0c2f9d8b966c7e0cf040, shim bbea9590ba9b
+recovery.img sha256 950ac7233d98a9d715617880bd43a8366234a3b13017389147a0c04a0d264906 (68149248 bytes)
+manifest.json sha256 0e5ca9020047c829d8c49476c339eb8ecf9f41839a411ff5c364ce56ee60ace8
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw4 (script /mnt/ssd/hw4/pack-hw4.sh, ko /mnt/ssd/hw4/ko)
+Not packed: daily DTB exynos9810-crownlte-hw4.dtb ed2c588e9b83b715ddb3e5a3634147a69231b9393808fa1d078309c643da05d8,
+  gates-open compile check exynos9810-crownlte-romram-v23a-hw4-gates-open.dtb f90c7085e9776b7ff6e15d14c9e58ad988392ad73e0c54572d14d0b7b2d3fa97

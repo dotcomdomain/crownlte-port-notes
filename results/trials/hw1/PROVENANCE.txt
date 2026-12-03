@@ -1,0 +1,17 @@
+hw1 ROM-RAM trial pack (build only, NOT run on the phone)
+
+Kernel: branch crownlte-hw-1, packed at f70bbee5f (doc-only commit 4a413b369 after it),
+  worktree gekko:/mnt/ssd/hw1/src, base crownlte-integration-10 4bce5d125 (int10 r4).
+  = int10 r4 + hw1 opt-ins: gpio-keys power/volume/Bixby, hall + certify hall
+  (/sys/class/sec/hall_ic), W9018 S Pen input-only (no firmware path, G-SPEN-FW refused),
+  SX9320 grip, MAX77705 haptic/RGB LED client with gates G-HAPTIC and G-LED CLOSED (reads only).
+  Survey + test plan: Documentation/crownlte/hardware-survey.md.
+Image   sha256 4e1acf5e5007de57040e771d8ee847ff526b8271f062ef575b0360f96110112f
+DTB     exynos9810-crownlte-romram-v23a-hw1.dtb sha256 93157c30bcd1a6cfb4cbac4370bdbf72168f388d5fbaf23791450e0ea705cdf8
+config  arch/arm64/configs/crownlte-hw1.config sha256 c16b339ad83ee8d609533833632d82dac52cbd0dc82d49c4c9cf2ed09ff35935
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 e0361551997da6dc4a80a55f1575a7f472be24f6f1f54aca09b693dfe9b2bf9f, shim bbea9590ba9b
+recovery.img sha256 220b9b1b644ac7d0a56cdd9b5da67b33f4ad88ec8cbc79204c90950dd4b83b7d (68149248 bytes)
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw1 (script /mnt/ssd/hw1/pack-hw1.sh)
+Not packed: exynos9810-crownlte-romram-v23a-hw1-gates-open.dtb (compile check of the armed gates).

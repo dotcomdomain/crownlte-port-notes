@@ -1,0 +1,12 @@
+SUPERSEDED, 2026-11-19. DO NOT RUN this pack again (modem-m0-r6, recovery 3b432419, kernel b34f9b49e,
+ramdisk build-57).
+
+It ran once on 2026-11-19 (04:37-04:48): warm PASS on every line of the r6 M0 verdict, with one
+framework finding (F1): system_server aborted at about 555 s (JNI weak global reference table
+overflow in PowerManagerService under the M0 ALLOW_DATA / RADIO_NOT_AVAILABLE retry storm), and
+the boot-time checks and the probe started a second time at 572-574 s.
+
+Replaced by modem-m0-r7 (recovery eccba0fd, kernel crownlte-modem-1 7fa4ca6f0, ramdisk build-68,
+rom-ram e4ce623): Sol R2 of round 6 (S10-S18) and the checks/probe once per boot. Its probe-time
+checks changed, so M1 needs a warm M0 PASS with modem-m0-r7.
+See Documentation/crownlte/modem-1.md, "M0 r6 hardware run and fix round 7".

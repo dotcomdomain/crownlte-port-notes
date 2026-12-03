@@ -1,0 +1,39 @@
+hw5 r4-nfcbl ROM-RAM trial pack (replaces hw5-r3-nfcbl) (build only, NOT run on the phone). OWNER GATE G-NFC-BL OPEN:
+use only after the owner decides to open G-NFC-BL (hardware-5.md section 12, what it does not prove).
+
+Kernel: branch crownlte-hw-5 b89f443cf, worktree gekko:/mnt/ssd/hw5/src, base e39d45008 (hw4 r2, Sol-approved).
+  hw5:  f182263d5 9ee26bd4b 6f12e84d4 c6b6ee1cf 83ef304f4 252ca29b0 2497bbe53
+  r1:   7b3ee4a83 1303d6b61 cd68514e1 81fd94c2e (Sol R2 APPROVED at 81fd94c2e)
+  e9103c6b7 doc section 11 (firmware comparison research); e87950419 R2-S4 (resolved in Sol R3)
+  r2:   dde0c0847 (G-NFC-BL filter + host test) 8ae82b6fa (DT) f142f78c3 (doc section 12)
+  r3 (Sol R3 on f142f78c3):
+  58922ff7b crownlte-sec-nfc: command 1 sent as one bus attempt (adapter retries off for it, R3-S1);
+            deadline checked after the copy, right before each transfer (R3-S2); host test cases
+  492c8c799 DT: G-NFC-BL is an owner gate: closed in the hw5 trial and daily DTBs (byte-identical
+            to r1), open only in exynos9810-crownlte-romram-v23a-hw5-nfcbl (R1-S1)
+  78bf2b82d hardware-5.md: precise G-NFC-BL guarantee (4.9-equivalent exposure: only the exact
+            command-1 packet the same HAL sends at every 4.9 NFC start; every update/erase/write
+            command the HAL knows blocked; command 1's effect inside the bootloader NOT proven), r3 table
+  r4 (Sol R4 APPROVED at 78bf2b82d, one nit):
+  6e45562ff crownlte-sec-nfc: G-NFC-BL deadline rechecked with read_mutex and the bus lock held,
+            immediately before __i2c_transfer(); a late send is refused like an expired write
+  b89f443cf hardware-5.md: owner procedure points to the hw5-r4 packs
+Image   sha256 10b0ad38b3a99b015f9ec706b90f894d0d05bd4d0479154a7887a3a37fb37f7f
+config  arch/arm64/configs/crownlte-hw5.config sha256 30a210be9447937fbcae83c9e9e242fb6aed6fc9202e4b976dded0d2bc2d2f49
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+Other DTBs (not packed): daily exynos9810-crownlte-hw5.dtb 3a748676816f8d3ebeec39b75a1ca090c7ace71153c22afdd5ed5f75cf6c069d
+  (G-NFC-BL closed, = r1), gates-open compile check 8da83fb5f5a1c3399751634e31fcd6263c6a5fa8522590bdb76b31d44d416dfa.
+  hw1-hw4 DTBs byte-identical to their approved builds. Host test sec-nfc-bl-test.sh: 52534941 checks, 0 failures.
+Gates: G-NFC-BL OPEN (bootloader mode only for the command-1 packet the vendor HAL sends at every 4.9 NFC
+  start; every update/erase/write packet the HAL knows refused before the chip, chip forced to normal mode;
+  what command 1 does inside the bootloader is not known). CLOSED: G-NFC-FW, G-NFC-PWR, G-SD, G-HAPTIC,
+  G-LED, G-OTG, G-USBC-IRQ. Expected: NFC turns on when the chip firmware equals the vendor image (45.00.51);
+  when they differ the HAL's update packets are refused and NFC stays off (hardware-5.md 12.4).
+  Owner procedure: hardware-5.md 12.6.
+DTB     exynos9810-crownlte-romram-v23a-hw5-nfcbl.dtb sha256 b16846980041dfa8422f9f464abd4218ee90286095f977e1232cc295b9134553
+        (= trial DTB + samsung,g-nfc-bl-armed + model string)
+Loader  sha256 14b6ef3e4f1959afc6389ad71a095c4426450461881d7030ade3c92c4f91f81b, shim bbea9590ba9b
+recovery.img sha256 2d5dce853486af940d04a8bed336f0cf2b0b39cb0ab595e6b9ebd1ef11164063 (68149248 bytes)
+manifest.json sha256 ee2fb0c946cdfe4a335127b62552b12604bcc761ac3b9686018f98bcfa520a94
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw5-r4-nfcbl (script /mnt/ssd/hw5/pack-hw5-r4-nfcbl.sh, ko /mnt/ssd/hw5/ko-r4-nfcbl)

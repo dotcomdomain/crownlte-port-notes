@@ -1,0 +1,20 @@
+trial: audio A2b (ABOX DSP firmware boot test, volatile DSP RAM only). No codec, amp, PMIC or /efs writes; amp bus disabled; nothing audible.
+follows rom-ram/pack-romram-audio-a2-fix4 (c61cc4d0, hardware FAIL safe 2026-11-13: SysMMU write fault train at 0xa0670000, stop path hung, watchdog reset)
+same env as rom-ram/pack-romram-audio-a2-fix4 except the kernel Image (DTB, ramdisk, shim, shim config, parent, packer unchanged)
+kernel: crownlte-audio-a2b 08fcbd8b9 (doc commit after it, Documentation/crownlte/audio-a2b.md) = 6f19a274c +
+  c74c27b70 iommu/exynos: for the A2-guarded SysMMU only, exynos_iommu_map_fault_sink() (back a faulting IOVA with a private 1 MiB sink, TLB range invalidate, unblock) and HOLD (leave the SysMMU blocked, mask its IRQ until reset); fault reports full for the first 2 faults, then one summary per 100 ms
+  08fcbd8b9 A2 driver: VSS firmware 0xa0000000 7 MiB and VSS parameter 0xa1000000 2 MiB mapped, backed by private zeroed RAM (never modem memory); 1 MiB fault sink; stop path logged before each step; no ABOX SRAM/GIC/SFR access and no ABOX CPU power-off while a DSP access may be stalled (then dsp=LEFT-RUNNING, fails: sysmmu-hold, existing watchdog/emergency-restart fallback); result line gains sinks=N
+Image: /mnt/ssd/a2b/ko-audio-a2b/arch/arm64/boot/Image sha256 f148d427942e709eadc4a6bd610a9942d9414549252cc39fe8de5a8937029a8b (built in /mnt/ssd/a2b/out at 08fcbd8b9, W=1 clean for exynos-iommu.c and exynos9810-abox-a2.c; full build only the existing bcmdhd warnings (73); make Image re-run on the committed tree rebuilt nothing)
+config: sha256 197e5ff61b9a4501b3608aaccda928b9915fa8800f0cac7fb650a77a34835eaa (= ko-audio-a2-fix4/config; olddefconfig unchanged)
+dtb: exynos9810-crownlte-romram-audio-a2.dtb sha256 18fb1b412739d4b51b813f60ac4b668c1b56b8094c5c14c0bd77adfd698b2a3d (unchanged, copied from ko-audio-a2-fix4)
+ramdisk: rom-ram/build-32/diagnostic-initramfs.cpio.gz sha256 82771399d5af1ff8afc6b575ef8edddd57d5ea5cc30db67084e7a05ec848f3fa (romram-adb 46a3670, DEADLINE 600 s)
+shim: bbea9590ba9bf57c673cee723e4e6817c08cdea7, loader 2e07f8b5a38a5a1b493be97543d0f34b3c0329b093f73c0b68d75fe9c739e39b (loader-build.log identical to fix4 apart from the work dir); packed directly in rom-ram/pack-romram-audio-a2b, shim-src worktree and shim-out removed after the build
+parent RECOVERY a8198be0, restore RECOVERY 8763860c
+packer: rom-ram/pack-rom-ram.py (KO=/mnt/ssd/a2b/ko-audio-a2b, SHIM=bbea959, RAMDISK=rom-ram/build-32/diagnostic-initramfs.cpio.gz, DTB_NAME=exynos9810-crownlte-romram-audio-a2.dtb)
+recovery.img sha256 8e16187e7e6e54bef51b4c51b1126978fcd053de77e6e2636a1fc82a5742b428 (68149248 bytes)
+note: recovery.img contains the device MAC addresses (inside the ramdisk); mode 0600, do not publish. It contains NO ABOX firmware: calliope_*.bin and the ext files are read from the phone /vendor/firmware at run time (ueventd).
+run: ROM-RAM procedure (READY, PROBE, START), as fix4. PASS line at ~60-70 s:
+  "audio selftest A2: PASS boots=2 version=XXXX boot_ms_max=N faults=0 sinks=0 fw_faults=0 ipc_rx=N dsp=off"
+  New probe lines: "... vss firmware (0x700000) 7 chunks, vss parameter (0x200000) 2 chunks, fault sink (0x100000) alloc: all private, zeroed" and "own IOMMU domain: ... VSS firmware (RAM) at 0xa0000000, VSS parameter (RAM) at 0xa1000000; ...".
+  Stop path: "boot N: stop: step 1: ABOX_SUSPEND ipc ...", "step 2 ...", "step 3: ABOX CPU off", "... ABOX CPU reads off ...". The last pstore line names the step of any hang.
+  Faults: "audio A2: IOVA X ... backed by the private 1 MiB sink (sink #k)" = FAIL sysmmu-faults but no stall; "asked to hold: SysMMU left blocked" + "fails: sysmmu-hold dsp=LEFT-RUNNING" = contained, watchdog reset ~30 s later. Must never appear: "exynos-sysmmu 17e00000.sysmmu: disabled (bypass)". See audio-a2b.md sections 4-6.

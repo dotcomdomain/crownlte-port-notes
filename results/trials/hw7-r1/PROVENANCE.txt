@@ -1,0 +1,24 @@
+hw7 r1 ROM-RAM trial pack (build only, NOT run on the phone). Replaces hw7 (which PASSED on the phone; Sol R1-S1 fixed).
+
+Kernel: branch crownlte-hw-7 2a9673e4d, worktree gekko:/mnt/ssd/hw7/src, base c03158a65 (crownlte-int13-fix r1, Sol-approved;
+  NFC bus pins on pinctrl@10830000).
+  88888749b crownlte-sec-nfc: self-test = 4.9 + HAL normal-mode sequence: set_mode(1) (VEN off, FIRM low, 20 ms, VEN on, 10 ms),
+            FIRM (wake pin) high + 20 ms (HAL device_wakeup / WAKEUP_DELAY), CORE_RESET, CORE_INIT, FIRM low, set_mode(0);
+            timeline recorded and checked (drivers/misc/crownlte-sec-nfc-seq.h); every result line carries CORE_RESET_RSP,
+            CORE_INIT_RSP and the chip firmware version vs the vendor image 45.00.51; host test sec-nfc-seq-test.sh
+  82a1ac0f8 35114c19b Documentation/crownlte/hardware-7.md
+  r1 (Sol R1-S1): f6f4c5a6b exact match (owner rule) and the HAL check_update comparison (middle byte masked) printed
+            separately, host test + 3 mutations; 2a9673e4d hardware-7.md r1 (phone PASS, ledger, CORE_RESET config status)
+  NFC files only. No DT change, no new pin, rail, PMIC or clock write. Owner gates closed (G-NFC-BL, G-NFC-FW, G-NFC-PWR, ...).
+  Expected kmsg: "hw5 selftest: nfc PASS NCI version 0x10, CORE_RESET_RSP 40 00 03 00 10 01, CORE_INIT_RSP ... 45 00 51 02:
+  chip firmware 45.00.51; vendor image 45.00.51: exact match yes; HAL comparison (middle byte masked) equal -> no update expected; sequence ok" (hardware-7.md section 6).
+Image   sha256 58c277a1010426264ae69cd1b89a3e285c3808e452a9061d6192a6cdf340ec04
+DTB     exynos9810-crownlte-romram-v23a-int13.dtb sha256 649e571799975a1f3fa4055773eca88c0c9862de40ae3f21e5927b9eb05951e2 (= int13-fix)
+config  arch/arm64/configs/crownlte-int13.config
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 31af312eb1fed5297196067134d3012e39e872726764caafddcea3fab341ad4a, shim bbea9590ba9b
+recovery.img sha256 c09d1ac7a4a9404969ad3efc7a98ad3e99b5b83a4bc49ff860cbc514e211a2bd (68149248 bytes)
+manifest.json sha256 258ef4f6a991ce398aaf38721c7452e8c9c083bb7154fa62ae4e35d47c743bd1
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw7-r1 (script /mnt/ssd/hw7/pack-hw7-r1.sh, ko /mnt/ssd/hw7/ko-r1)
+All int13-fix DTBs (trial 649e5717, daily d319d3ba, -rtc a7de7290, -nfcbl f032e10d, hw5 070d5acc / 9d2db2f5) rebuilt byte-identical.

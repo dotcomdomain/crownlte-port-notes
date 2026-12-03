@@ -1,0 +1,19 @@
+trial: audio A6 r2 (BUILD ONLY, not run) = audio A6 r1 + the fixes from its hardware run on int14 (card failed closed: control "HPOUT1L Input 1" not found):
+ 1. the 24 output-gate entries (HPOUT1L/R, HPOUT3L/R, SPKDAT1L/R Input 1-4) are DAPM mux kcontrols that exist only after snd_soc_dapm_new_widgets(), which ASoC runs after late_probe: late_probe now caps and verifies the 9 volumes (cache and hardware), creates the DAPM widgets, wraps the gate, verifies again, all before snd_card_register(); a missing name still fails closed;
+ 2. tools/testing/crownlte/a6-names-check.py: every name the card looks up checked against the driver tables generated from the source, with its phase (8/8 mutations caught);
+ 3. found by it: the self-test capture paths used "INnX PGA" (mainline "INnX"); the HAL's 4.9 "IN1L/IN2L/IN2R Mux" do not exist in mainline: card controls with the 4.9 names drive "INnX Analog Mux" and "INnL Mode" through DAPM; A6's raw IN_MODE write in madera_inmux_put() (bypassed DAPM's "INnL Mode") removed;
+ 4. model: output gate, lookup phase, missing-name fault (11520 cases, 0 failures).
+Unchanged: amps unbound, HPOUT2 cap -40 dB, speaker gate, no /efs write, PMIC only LDO34 via A3, PLL_AUD never written, int10 audio suspend. Note: int14 also needs CONFIG_LOG_BUF_SHIFT=19 (integration's change, not in this pack: it is int13-based).
+kernel: crownlte-audio-a6 f08b51694 = 40eabf4af (audio A6 r1) + a8cfaad8f (gate after the DAPM widgets, input mux names, capture paths, madera) + f08b51694 (name check, model, doc)
+Image: /mnt/ssd/a6/ko-r2/arch/arm64/boot/Image sha256 3b2057b45e33d888cdbb52e9b7369ff3831035906262e05ea60637a53596bf4d
+config: arch/arm64/configs/crownlte-audio-a6.config sha256 29ab86cf7924f8374309a87947d14f1de210f8ae1c467d8ef039163e020f0bad (unchanged)
+dtb: exynos9810-crownlte-romram-v23a-int13.dtb sha256 6098aca9437fd9dacc69ac5eb97676d57495f1b692bbb1a97a0f3afffaba4af2 (byte-identical to int13 r1; all 18 int13 DTBs byte-identical)
+ramdisk: rom-ram/build-37/diagnostic-initramfs.cpio.gz sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (romram-adb-audio, unchanged)
+shim: bbea9590ba9bf57c673cee723e4e6817c08cdea7, loader 80fae90417fae7a45c5f7d23cac031932f13d0f00b8811c1d096f976cad9b331
+parent RECOVERY a8198be0, restore RECOVERY 8763860c
+packer: rom-ram/src/pack-rom-ram.py via /mnt/ssd/a6/pack-a6-r2.sh
+recovery.img sha256 0401d7620973b91de92918574328187229276b595f038548208a95536734546d (68149248 bytes)
+manifest.json sha256 a6698fc580774779bd1356d4edcb1d1fc43394ea08e67e709b19af208ec45dcd
+note: recovery.img contains device data (MAC/BT addresses, sensor and Maxim speaker calibration inside the ramdisk); mode 0600, do not publish.
+run (when tests resume): audio-a6.md sections 8 and 12: "boot value above the cap, clipped to 48", "... verified in cache and hardware ...", no "not found", "card \"Star-Madera\" registered", "audio selftest A5: PASS ... capture_paths=5/5 hw_cap=0/0".
+supersedes: rom-ram/pack-romram-audio-a6-r1 (recovery e1477b51, Image 0eae1003) and pack-romram-audio-a6 (recovery beeed447): do not run.

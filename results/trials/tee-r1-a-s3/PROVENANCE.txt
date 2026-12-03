@@ -1,0 +1,19 @@
+TEE R1 trial pack tee-r1-a, fix round 2 (Sol review R2-S3) (build-only, NOT run; 2026-11-16). R1-a: daemon preloads sec/TIMA/CryptoManager (pinned), keymaster TA open/close (client a0, no command).
+Purpose: show that the read-only RPMB relay lets the secure world read its anti-rollback records, so that CryptoManager and the keymaster TA load (T3a2/T3b0 got MCP 32 DOWNGRADE_NOT_AUTHORIZED), with no RPMB write possible. SWd log forwarding is on, and the kernel sticky STOP latch is armed.
+Supersedes pack-romram-tee-r1-a-s2 (recovery a43e3143d81a16b7b87f551b95cedb4fcf00790870d43d79b16081c37972fd77, before fix round 2) and pack-romram-tee-r1-a-s1 (before the Sol R1 fixes). Do not run those.
+Kernel crownlte-tee-r1 69b4e36f2:
+- int14 r6 f7647c1e7 + R1 (0ce2b435d guard exception, 7d50b66e2 relay, ff4792fbf SWd log, de11c2d1d DTBs, 8979f2eee doc);
+- Sol R1 fixes: 8e4a59307 S1 (SWd log reader snapshot), 464dad793 S2 (counter levels), c06d32792 doc;
+- fix round 2: 8abb7271c sticky STOP latch (DT samsung,tee-r1-stop; a relay refusal or read failure, a UFS guard refusal, MCP 32 or a fatal SWd RPMB line refuses every new TEE open until reboot), 69b4e36f2 doc.
+Image 205f5b0f08a45c69fc1c9afb3f3fe50fd4b04e414cc004e630b63d6acf851ac1, built at 8abb7271c (KO /mnt/ssd/tee-r1-tools/ko-r1-fix2). Config crownlte-tee-r1.config 1a870711 = crownlte-int14.config + CONFIG_SCSI_UFS_CROWNLTE_SRPMB_RO=y. All int14 r6 features are in, and the daily DTB is unchanged (50db2a14 = r6).
+DTB exynos9810-crownlte-romram-v23a-int14-tee-r1a ebc0cc22449d85349909a480b856b384dd6fc60b763e2b64212011c93b896228: the int14 trial DTB + TEE on (session guard, FSD2/DebugSession allow, pins), samsung,tee-swd-log, samsung,tee-r1-stop, ufs-srpmb (samsung,ufs-srpmb-ro, SPI 460).
+Ramdisk rom-ram/build-52 1ebfb0925173b56dd69e3d9b74241e167731b7eeb0814bbe231c26cca98420ea: rom-ram branch tee-r1 dbe202f, which is build-41 PID1 04d7074 + tee-t3 + stage r1a + 925deac (retry-aware accounting, stop gates) + 1354d4d (sticky R1 STOP gate inside every client launch, reads the kernel latch). Flags: TEE_T2=1 TEE_T3=r1a ADB=1 ADB_ROOT=1 DEADLINE=600. Storage nodes are hidden, the UFS read-only guard is armed, /data is in RAM, EFS is a read-only RAM copy, the client gets no EFS, no key is created and no TA command is sent.
+shim bbea9590ba9bf57c673cee723e4e6817c08cdea7, parent a8198be0, restore RECOVERY 8763860c. recovery.img 68149248 bytes, sha256 0acd3286f26c162a5287d9473dd117937f36a3297af417a580f07c5f705784e8.
+Run sheet: rom-ram RUN-SHEET.md "TEE R1". Criteria: kernel Documentation/crownlte/tee-r1.md section 6.
+PASS requires all of:
+- T3 RESULT stage=r1a PASS;
+- the kernel latch never latched (r1_stop latched=0) and there is no sticky STOP;
+- no fatal kmsg line;
+- a clean rpmb end verdict: no refusal of any type, guard_refused 0, reads_failed 0, reads_ok = served > 0, out_sent = served = in_sent, submitted >= logical, checked >= submitted.
+STOP is enforced by the runner (sticky gate at the pre-flight, before and inside every client launch) and by the kernel latch. Run tee-r1-b only after tee-r1-a passes.
+The pack contains device data from the parent recovery image: do not publish. Trial logs contain SWd log text: treat them as private.

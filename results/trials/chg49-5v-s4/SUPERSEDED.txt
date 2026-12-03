@@ -1,0 +1,13 @@
+SUPERSEDED - do not run.
+
+This is chg49-5v r7 (fix round 3; crownlte-chg-49 2329a8050, tests/docs to 747a5a0ed, recovery.img
+fedafc785ae89ca6c20997e81edd498b216cd7e223134a58fb24d66300e24871, Image 1fb1761a).
+Sol review R5 returned CHANGES: S1 (blocker) at unbind/shutdown, an owed G-CHG-RESTART CHG-on was
+set again when the last poll had seen CABLE_NONE, which does not prove the input is gone (a sagging
+DCP at 51 C with CHGIN_OK lost but VBUS present, or a charger attached after the last unplugged
+sample, got CHG on); S3 a permanent kick fault (kick_dead) was not covered by the unbind test oracle;
+S2 the AICL worker check exempted every limit instead of only the register it writes.
+
+Replaced by chg49-5v (r8, fix round 5): crownlte-chg-49 17fdded55,
+recovery.img 68e88ae2e8fc3d2f6dee576bcc93cb56bbfa7c20df08d7c61c3094d2829f25d1.
+Kept only for reference; gekko copy rom-ram/pack-romram-chg49-5v-r7.

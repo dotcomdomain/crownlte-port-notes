@@ -1,0 +1,19 @@
+trial: audio A2c (ABOX DSP firmware boot test, 2 boots with a pd-aud power cycle between them). No codec, amp, PMIC or /efs writes; amp bus disabled; nothing audible.
+follows rom-ram/pack-romram-audio-a2b-r2 (538e2b89, hardware 2026-11-13: boot 1 PASS "ready to sing" CRL0; boot 2 no IPC (stale SGI 1 in the DSP's ABOX GIC bank after ABOX_SUSPEND + CPU power-off); end wrote LOCAL_PWR_CFG 1 back and powered the ABOX CPU up again)
+same env as rom-ram/pack-romram-audio-a2b-r2 except the kernel Image (DTB, ramdisk, shim, parent, restore, packer unchanged; config unchanged)
+kernel: crownlte-audio-a2c f190d497c (doc commit after it, Documentation/crownlte/audio-a2c.md) = efd090ce4 (A2b r2) +
+  57854b191 iommu/exynos: exynos_iommu_a2_pd_off_prepare()/_on_restore() for the A2-guarded SysMMU only: IRQ masked and no MMIO while pd-aud is off, 4.9 enable writes again after power-on with readback check; no bypass write, runtime PM reference kept
+  f190d497c A2 driver: between boot N and N+1 (only after a clean stop, no SysMMU fault state) pd-aud power cycle with the unmodified 4.9 CAL sequence cal_pd_control(0xb1380000) incl. DTZPC SMC 0x82000410 target 0x17c10204 and CMU_AUD save/restore, checked via PMU AUD_STATUS + CAL status; any failure ends the test without a DSP start (pd-aud-lost: nothing in pd-aud touched again); ABOX CPU left powered down (ENABLE_CPU 0, LOCAL_PWR_CFG 0, no "as found" write); dsp= is a final PMU read; result gains pd_cycles=N; read-only ABOX GIC state before/after the cycle
+Image: /mnt/ssd/a2c/ko-audio-a2c/arch/arm64/boot/Image sha256 d46e17129c951e5c5634fcbcc00ab81e6c602c95418af3951113e275f2a822a2 (built in /mnt/ssd/a2c/out at f190d497c, W=1 clean for exynos-iommu.c and exynos9810-abox-a2.c; full build only the existing bcmdhd warnings; make Image re-run rebuilt nothing)
+config: sha256 197e5ff61b9a4501b3608aaccda928b9915fa8800f0cac7fb650a77a34835eaa (= ko-audio-a2b-r2/config)
+dtb: exynos9810-crownlte-romram-audio-a2.dtb sha256 18fb1b412739d4b51b813f60ac4b668c1b56b8094c5c14c0bd77adfd698b2a3d (unchanged, copied from ko-audio-a2b-r2)
+ramdisk: rom-ram/build-32/diagnostic-initramfs.cpio.gz sha256 82771399d5af1ff8afc6b575ef8edddd57d5ea5cc30db67084e7a05ec848f3fa
+shim: bbea9590ba9bf57c673cee723e4e6817c08cdea7, loader 3996c32c9d5f651f6c8ca9c78c872b5d43abeaa9e1fa444e56a9b7a980821e62 (loader-build.log identical to a2b-r2 apart from the work dir)
+parent RECOVERY a8198be0, restore RECOVERY 8763860c
+packer: rom-ram/src/pack-rom-ram.py (KO=/mnt/ssd/a2c/ko-audio-a2c, SHIM=bbea959, RAMDISK=rom-ram/build-32/diagnostic-initramfs.cpio.gz, DTB_NAME=exynos9810-crownlte-romram-audio-a2.dtb), script /mnt/ssd/a2c/pack.sh
+recovery.img sha256 e891b51957bde90f8b207e459a7931d8479312de8aaafb6b9a7d4b539a984e76 (68149248 bytes)
+note: recovery.img contains the device MAC addresses (inside the ramdisk); mode 0600, do not publish. It contains NO ABOX firmware: calliope_*.bin and the ext files are read from the phone /vendor/firmware at run time (ueventd).
+run: ROM-RAM procedure (READY, PROBE, START), as A2b r2. PASS line at ~60-70 s:
+  "audio selftest A2: PASS boots=2 version=CRL0 boot_ms_max=N faults=0 sinks=0 fw_faults=0 ipc_rx=N pd_cycles=1 dsp=off(STATUS=0x20000 OPTION=0x0)"
+  Cycle lines: "boot 1: pd-aud cycle step 1..4", "pd-aud off (AUD_STATUS=...)", "pd-aud on (0, AUD_STATUS=...f ...)", "A2c re-enable after the power cycle #2 ... readback CTRL=0x5", "gic (before|after the pd-aud cycle)". Then boot 2 "Calliope is ready to sing".
+  Failures: fails: pd-aud-off / pd-aud-on / pd-aud-lost / sysmmu-restore / dsp-not-off-at-end; an SError right after "pd-aud on" = DTZPC/CMU access problem (reset follows). Must never appear: "exynos-sysmmu 17e00000.sysmmu: disabled (bypass)". See audio-a2c.md sections 4-6.

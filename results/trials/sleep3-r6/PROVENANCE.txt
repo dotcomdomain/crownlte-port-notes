@@ -1,0 +1,18 @@
+crownlte-sleep-3 R6 (gekko /mnt/ssd/sleep3/src) at 390923e08, on sleep3-r5 f8a5b5300 (int13 d25685abe). BUILD-ONLY: not run on the phone.
+Ledger: Documentation/crownlte/sleep-3.md section 14 (R5: 13, R4: 12, R3: 11, R2: 10, R1: 9).
+
+Why: Sol R6 = CHANGES on f8a5b5300, S6 [blocker]: the R5 "fresh" screen on request (screen not on) was also every duplicate unblank after a refused suspend (fb_blank()/dpu_fb_blank() forward them unfiltered); its screen on succeeded on the retained domain and cleared the refusal count, so every suspend was refusal #1 and the fallback never came.
+
+Commits (on f8a5b5300): 2d5f201e2 dpu_power.c (+ header comment): the refusal count and the fallback end only when a screen off leaves the domain off; no screen on, unblank (duplicate or not), blank or resume clears them. Under a persistent fault the count only grows: at most 2 refusals, then every suspend goes ahead as s2idle, whatever the requests, their duplicates and their order. 0f63e2ae3 model: duplicate unblank after every refused suspend before its retry, random unblanks/blanks before or after due retries (also in the random display scheduler), for both persistent faults: first sleep within 3 attempts, at most 2 refusals in a row; model hold timing relative to now and the overdue-retry case as in the kernel; mutants caught: the R5 rule under duplicate unblanks, the R4 reset, no bound, the R3 hold. 390923e08 doc.
+
+What it is: sleep3-r5 + R6. The screen on/off register accesses are those of r1 (hardware PASS; r3 PASS); R6 changes only when the stuck-domain refusal count is cleared. NO PMIC WRITE. No DT change.
+
+Build: full Image EXIT 0, warnings only in the pre-existing vendor bcmdhd_101_16; re-make at 390923e08 compiles nothing. W=1 0 warnings on drivers/video/fbdev/exynos/dpu_9810/ and sec_ts_y771.o (includers of the header, comment-only change there). Host tests (int13 set + cal-clk-status-test, all rc 0): display-model-test 8375575/0, e9810-sleep 142/0, cal-clk-status 200022/0, panel-brt 198/0, sec-nfc-bl 52534941/0, eint, shub, loglimit, rail-outcome, audio-pm model + 6 mutations caught, a5b r2/r3, typec model 20000 storms; gen_mdnie comment-only difference as in int13.
+DTBs rebuilt from this tree: byte-identical (int13 trial 6098aca9..., daily fc257bdb...; sleep3 trial fc2943be..., daily 4d37e40c...).
+KO /mnt/ssd/sleep3/ko-r6: Image 7555fbf7f1cff6110dfec748b2145355efed81d6dfa2c36da29444936fd454fd, config crownlte-int13.config 00f766de91941537471f1a693fab9605bfa29d127ab31663c3aa9d89b1cfed87 (unchanged).
+DTB trial exynos9810-crownlte-romram-v23a-sleep3 fc2943be00405614a79830cef849eb9ebc95a8a2d8242db49321efc86f665b16 (packed, unchanged); daily exynos9810-crownlte-sleep3 4d37e40cffc0ee5003dae10b1e621eb3325e1c7d39960c4b35be4f29fac34456 (built, not packed).
+ramdisk rom-ram/build-37 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3. shim bbea9590ba9bf57c673cee723e4e6817c08cdea7, loader 7168f337 (manifest), parent a8198be0, restore RECOVERY 8763860c. Manifest vs sleep3-r5: only Image, loader, recovery, source, purpose, build dir differ.
+Packer /mnt/ssd/sleep3/pack-sleep3-r6.sh -> gekko rom-ram/pack-romram-sleep3-r6 (first pack of r6: its shim-src worktree is live, prune dry-run empty).
+recovery.img sha256 63c29046eeb2c6398830badfd381aaff0191e3356612327d58cc344c4dd0152a (68149248 bytes); manifest.json 440ba6c8b298e6daa62b79803624f8ab48e524c293737dcc3b8b744b069ac44e. Contains device data (MACs, calibration): do not publish.
+
+Reading the result: as sleep3-r4 (its PROVENANCE.txt); the same PASS lines are expected. Only with a stuck domain: "suspend fallback ENDED ... a screen off succeeded" is the only end of a fallback now.

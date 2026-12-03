@@ -1,0 +1,22 @@
+hw3 r1 ROM-RAM trial pack (build only, NOT run on the phone). Replaces hw3 (withdrawn, Sol R1).
+
+Kernel: branch crownlte-hw-3 623d1b257, worktree gekko:/mnt/ssd/hw3/src, base 54a8021ff (hw2, Sol-approved).
+  hw3:  82522e1bc e2b214a1d 66b507c07 d41662f16 (microSD, gate G-SD CLOSED: read only)
+  r1 (Sol R1 on d41662f16):
+  81da7d870 dw_mmc-exynos: 9810 4.9 SDR50/SDR104 timings (tuned sample kept), clear fine drive 23:22 (+ULP 30/19)
+  5fa930e64 dw_mmc: keep the vqmmc reference when its disable fails
+  9ff84aa2f crownlte-acpm-sd: explicit on/off/unknown rail decode; self-test PASS only when both reads decode
+  d1d4d437a DT: no-1-8-v and no UHS caps while G-SD is closed (armed dtsi enables SDR50/SDR104); 4.9 UHS timings
+  623d1b257 Documentation/crownlte/hardware-3.md r1 (OTG data-role and NFC FIRM/wake designs corrected)
+  hw1/hw2 DTBs unchanged (byte-identical). MAX77705 gates G-HAPTIC/G-LED still CLOSED. OTG/NFC: design only.
+Image   sha256 45e312f7f86cc9fa2507f380b5832f5eae5846b93ee327657cd3d748b54a25d8
+DTB     exynos9810-crownlte-romram-v23a-hw3.dtb sha256 0f7d6c30cc9785778353281beb8cd14c64e1ec21be8837d911f58b1dd1f10814
+config  arch/arm64/configs/crownlte-hw3.config sha256 716b381d2bdb2b73dd01146e51c71da1f54f7b1c73e8c12c40564bea650f3a00
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 27a09045d7d4e448040b14fa0d13db0aec638b486a3723e9576fcfab2d967d7a, shim bbea9590ba9b
+recovery.img sha256 78fc27af70bbddef798628b48a9370766a38d800969288be2662315a1c89a83e (68149248 bytes)
+manifest.json sha256 7e619d7e77285aed247c1e00c71b8e4f606890ba8b6adca9d79702e6395491c6
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw3-r1 (script /mnt/ssd/hw3/pack-hw3-r1.sh, ko /mnt/ssd/hw3/ko-r1)
+Not packed: daily DTB exynos9810-crownlte-hw3.dtb bce6f8b4cfb30da2dc248691c8c9df5827d65bda735fb4697224a47afcdd7cf5,
+  gates-open compile check exynos9810-crownlte-romram-v23a-hw3-gates-open.dtb 22a760d3c8b1c0a7d03be8a5311ad6a7135e3eadf54465a56d6641088daa557f

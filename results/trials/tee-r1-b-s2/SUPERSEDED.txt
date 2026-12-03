@@ -1,0 +1,1 @@
+SUPERSEDED 2026-11-16: built before TEE R1 fix round 2 (Sol review R2-S3: kernel sticky STOP latch and the R1 STOP gate inside every client launch). Do not run. Use pack-romram-tee-r1-b (recovery b233f4828c380824113b58c47b0e6fbe8ff95aaea214b71e4ee3133a05d179eb).

@@ -1,0 +1,19 @@
+hw1 r1 ROM-RAM trial pack (build only, NOT run on the phone)
+
+Kernel: branch crownlte-hw-1 b1ebbbb78, worktree gekko:/mnt/ssd/hw1/src,
+  base crownlte-integration-10 4bce5d125 (int10 r4). hw1 (4a413b369) + Sol R1 fixes:
+  f0624ccf9 W9018 (S1 suspend survey/wake, S5 S6 S7 recovery errors),
+  d8c75e8af SX9320 (S2 onoff report, S3 IRQ read retries, S4 verified init, S9 checked reads),
+  ccca27204 MAX77705 haptic probe ownership/quarantine + neutral intensity-0 (S8),
+  696a9ffe3 daily DTB, b1ebbbb78 doc (50 % duty answer). Gates G-HAPTIC and G-LED CLOSED.
+  Survey + test plan: Documentation/crownlte/hardware-survey.md (sections 5 and 7).
+Image   sha256 db51822a78188d75678711e96649c4da6918b4177c1253938c7da5ba2b19c602
+DTB     exynos9810-crownlte-romram-v23a-hw1.dtb sha256 93157c30bcd1a6cfb4cbac4370bdbf72168f388d5fbaf23791450e0ea705cdf8 (unchanged from hw1)
+config  arch/arm64/configs/crownlte-hw1.config sha256 c16b339ad83ee8d609533833632d82dac52cbd0dc82d49c4c9cf2ed09ff35935
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 7b48c4b424768c1b8c362c819db27ac47447ee2e625e8ecf8e782882fa72ae13, shim bbea9590ba9b
+recovery.img sha256 9ac32b93c3e695cb1a512258419ef68157ba18de9d891eeefeb95199fb539f7a (68149248 bytes)
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw1-r1 (script /mnt/ssd/hw1/pack-hw1-r1.sh, ko /mnt/ssd/hw1/ko-r1)
+Not packed: daily DTB exynos9810-crownlte-hw1.dtb c68265a1cc8eceb88b4f0ac80771b359dfcaaf6095436508108aad1d2e605c3e,
+  gates-open compile check exynos9810-crownlte-romram-v23a-hw1-gates-open.dtb 4f424b15328e313aa603d8df8c074bc1837b4c6c208b601b7cc0d4b87e8656f9

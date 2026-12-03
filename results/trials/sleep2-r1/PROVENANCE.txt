@@ -1,0 +1,16 @@
+crownlte-sleep-2 r1 (gekko /mnt/ssd/sleep2/src) at 32ca92ec5, on sleep-2 9c087e990 (Sol R1: CHANGES, eleven items fixed here), on sleep-1 r2 c62845115. BUILD-ONLY: not run on the phone; r1 not re-reviewed yet.
+Design, every write and gate, test plan, risks: Documentation/crownlte/sleep-2.md (section 12 = Sol R1).
+
+r1 commits: e27cde68a display decision model + host state-machine test; 4386b7be4 iommu: synchronous master-driven SysMMU off/restore around pd-dpu (S1); edf6a9b2f clk: CMU_DPU power-domain fence (S10); 2e5ff8b81 dpu_9810: S1-S8 + S11 display side (commit gate/lock, DSIM clock lane, calibration before the first off, immediate unwind, brightness 44700 without the tables, worker rate limit, notifier initial state); aec16c54b touch SENSE_OFF/ON retries + initial state (S9/S11); 32ca92ec5 doc.
+sleep-2 commits (see ../sleep2/PROVENANCE.txt): f56e3a2d3 3f80cfba7 bc1f849fd 2a937aac8 8ec82885c 09b4f5c7b 23d5cb13f 79c6f16b1 a1c8d0fd2 9c087e990.
+
+What it is: as sleep2 (4.9 screen off/on for blank + system suspend at the domain level, touch sensing follows the screen, brightness control through the 4.9 table-mode sequence with the owner's floor 20000, deep-sleep display gate on the domain state, TRIAL at 200 s: screen dark 5 s and back, then dark ~10 s with the DPU PM callbacks; PASS/FAIL lines) with the Sol R1 fixes. NO PMIC WRITE. Real system sleep still needs crownlte-gpu-pm-1 first.
+
+Build: full Image EXIT 0, 0 warnings outside the pre-existing vendor bcmdhd_101_16; re-make at 32ca92ec5 compiles nothing. W=1 (forced) 0 warnings on drivers/video/fbdev/exynos/dpu_9810/ (incl. panel49/), sec_ts_y771.o, exynos9810-sleep.o, exynos-iommu.o, clk-exynos9810-composite.o, clk-exynos9810-legacy.o. Host tests: display-model-test.sh 2090539 checks 0 failures; e9810-sleep-test.sh 125/0; panel-brt-test.sh 198/0.
+KO /mnt/ssd/sleep2/ko-r1: Image 5b579114f7c2284728d01da3b6d487f97ad8afe079bd7e4e4d2749c716527947, config crownlte-sleep2.config dcceff371fcbcab94c478f1427a654a1e662c92d5c13541235bde0b13cf2c708 (unchanged).
+DTB trial exynos9810-crownlte-romram-v23a-sleep2 c51b0466be8f97ad682e2cad1338c1514bc39b327df55c4768a68275f9ce717d (= sleep2, packed); daily exynos9810-crownlte-sleep2 e37225cbe538840d202319df0b6b24c592ad955b9bca06943d81cb3134599fdb (= sleep2, built, not packed).
+ramdisk rom-ram/build-37 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3. shim bbea9590ba9bf57c673cee723e4e6817c08cdea7, loader 7cb0f43e (manifest), parent a8198be0, restore RECOVERY 8763860c.
+Packer /mnt/ssd/sleep2/pack-sleep2-r1.sh -> gekko rom-ram/pack-romram-sleep2-r1.
+recovery.img sha256 1841faac746403315049b74f372bae32887eaaa4bfa9afd32b5618a82158f95f (68149248 bytes); manifest.json 83332c43b1b0e5e7598cfb34e916b7ef757fe64a98b00eda0c2c8e04cc3c0da5. Contains device data (MACs, calibration): do not publish.
+
+Tests (sleep-2.md section 8): T0 boot lines; the 200 s trial; T1 Android blank x20; T2 brightness slider; T-S system sleep only after crownlte-gpu-pm-1. New r1 log lines: "screen off (...) REFUSED: no panel calibration" (S5), "screen on unwind (steps .., undo ..)" (S6), "SysMMU(s) disabled ... for the power-domain off" / "power-domain restore" (S1). Recovery: Power + Vol Down, /sys/fs/pstore/pmsg-ramoops-0 from 4.9, restore RECOVERY 8763860c.

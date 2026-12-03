@@ -1,0 +1,18 @@
+crownlte-sleep-1 r2 (gekko /mnt/ssd/sleep/src) at c62845115, on crownlte-integration-10 r4 4bce5d125. BUILD-ONLY: not run on the phone. Sol R1 fixed in r1 (Sol R2: R1-S1/S2/S3/S5/S6/S7 resolved); Sol R2 items fixed in r2; r2 not re-reviewed yet. OWNER PHONE TESTS ARE PAUSED.
+Design, gates, test plan: Documentation/crownlte/sleep-1.md (section 15 = Sol R1, section 16 = Sol R2).
+
+*** PREREQUISITE (Sol R2-S8): this int10-based image still binds Mali, whose platform driver vetoes EVERY system suspend (s2idle and deep) at PM_SUSPEND_PREPARE (mali_exynos9810_platform.c:67-74). T1-T3 cannot reach their sleep paths with this image; they need the separate GPU system-sleep fix (branch crownlte-gpu-pm-1, in progress) merged first. This pack is the sleep-1 build for review and for that merge. ***
+
+Commits: r0 930fe65af..d95e14d9b and r1 ba59a592f c11908825 cb592641a 87c19c972 89500d41f c47efde70 (see ../sleep1-r1/PROVENANCE.txt); r2: 804c6d39e s2mps18 balanced wake-arm retry before an enabled alarm is refused (R2-S1; s2mps18-acpm.c:491, rtc-s2mps18-acpm.c:188), c62845115 doc (G12/Mali prerequisite, section 16).
+r2 changes only the S-RTC code path (PMIC wake alarm), which is OFF in this pack: r2 = r1 behaviour for this DTB.
+
+This pack: sleep1 r2 = int10 r4 trial DTB + exynos9810-crownlte-sleep1.dtsi + samsung,deep-display-retention-trial + no_console_suspend. PMIC RTC wake alarm OFF (no PMIC write beyond int10's RUDR latch). Default mem_sleep s2idle.
+
+Build: full Image, 0 warnings outside pre-existing bcmdhd; re-make at c62845115 compiles nothing. W=1 (forced) 0 warnings on s2mps18-acpm.o and rtc-s2mps18-acpm.o (the r2-changed files; other files unchanged since their r1/r0 W=1 runs). Host test e9810-sleep-test.sh: 102 checks, 0 failures.
+KO /mnt/ssd/sleep/ko-r2: Image d0e0c560e2778c0c2b85bb83819ed4e27212b346e2006698315ea647cc40f875, config crownlte-sleep1.config dcceff371fcbcab94c478f1427a654a1e662c92d5c13541235bde0b13cf2c708 (unchanged).
+DTB exynos9810-crownlte-romram-v23a-sleep1 6f3c000d51bbe5abb77c5cee74fc8dfa32d028d1bae6ab83b013d92aa1f750c1 (= r1).
+ramdisk rom-ram/build-37 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3. shim bbea9590ba9bf57c673cee723e4e6817c08cdea7, loader c90fc37b (manifest), parent a8198be0, restore RECOVERY 8763860c.
+Packer /mnt/ssd/sleep/pack-sleep1-r2.sh -> gekko rom-ram/pack-romram-sleep1-r2.
+recovery.img sha256 46acffbadf9abdff208c6ba35ced86e85353ff45469e27e80cb5219cac09121d (68149248 bytes); manifest.json 0c992ae464b7b0657261b386795c1dadaaf7ced63ad91cbb2bfbcf2d35487d68. Contains device data (MACs, calibration): do not publish.
+
+Tests (sleep-1.md section 11, after the GPU prerequisite): T1 s2idle + power key wake (check the UFS full init at resume); T2 one deep sleep, power key wake, USB cable UNPLUGGED, owner present, display retention trial (display dead until reboot if BLK_DPU loses state). Recovery: Power + Vol Down, /sys/fs/pstore/pmsg-ramoops-0 from 4.9, restore RECOVERY 8763860c. PID1 restarts at 600 s.

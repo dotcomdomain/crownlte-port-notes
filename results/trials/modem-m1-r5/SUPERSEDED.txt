@@ -1,0 +1,15 @@
+SUPERSEDED, 2026-11-19. NEVER RUN this pack (modem-m1-r5, recovery d002a292, kernel 7ad610baa,
+ramdisk build-56).
+
+Sol R1 of round 5 S1 (blocker): its kernel accepted any non-zero IPC window that fit modem_if, so
+a retained table with an undersized IPC window would let INIT_START write the SBD layout past the
+IPC mapping. Its vehicle also imported calibration after a failed list check (S4).
+
+Replaced by modem-m1-r6 (recovery e4635e02, kernel crownlte-modem-1 b34f9b49e, ramdisk build-58,
+rom-ram 2c06822).
+- The IPC window must hold the 4 MiB IPC layout and the SBD layout must fit before anything is
+  written; the SBD allocators are bounded.
+- The EFS copy check treats the live calibration files by size; the import runs only after a pass.
+The replacement is itself DO NOT RUN until modem-m0-r6 has passed (warm variant) and Sol has
+approved the M1 code, and it may only be run through modem-m1-run.sh.
+See Documentation/crownlte/modem-1.md.

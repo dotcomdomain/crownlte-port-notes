@@ -1,0 +1,4 @@
+SUPERSEDED - do not run.
+This is the int15 pack int15-gates as reviewed by Sol R1 (CHANGES, 2026-11-16): kernel crownlte-integration-15 d914656cf, Image fcc327c7, recovery.img sha256 in PROVENANCE.txt / SHA256SUMS.
+Sol R1 findings fixed in int15 fix round 1: S1 [blocker] SD initial power-up could fall back to 1.8 V without CMD11; S2 [blocker] haptic home-key click set MOTOR_EN without the PWM (could drive at intensity 0); S3 USB-C event hook queued events without a consumer generation; S4 a failed trial self-test did not block normal activation; S5 host tests did not run the operational paths.
+Use the int15 fix-round-1 pack of the same name (int15-gates) instead.

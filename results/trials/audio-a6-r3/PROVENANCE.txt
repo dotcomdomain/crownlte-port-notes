@@ -1,0 +1,17 @@
+trial: audio A6 r3 (BUILD ONLY, not run) = audio A6 r2 + fix round 3 for Sol A6 R3 on cafdc9ffe:
+ S1 cs47l92's mode muxes IN1L/IN1R Mode share &madera_inmode[0] (IN2: [1]), so 6.12 creates one control named after the template: "IN1 Mode", "IN2 Mode". r2's 4.9 aliases (IN1L Mux, IN2L Mux) targeted "IN1L Mode"/"IN2L Mode", which do not exist (the aliases would not have been added); now the shared controls. One mode per input pair = the hardware (one IN_MODE bit) and 4.9 (written from the left mux only); headset mic IN1 analogue, sub mic IN2 digital, FM IN2 analogue (audio-a6.md section 13);
+ S2 tools/testing/crownlte/a6-names-check.py models 6.12 kcontrol sharing and naming by template identity (11/11 mutations caught; fails on the r2 tree exactly at IN1L/IN2L Mode); the A5 self-test now dumps the card's kcontrol names ("audio selftest A5: kcontrols: ...") for --kcontrols comparison.
+Unchanged from r2: output gate wrapped after the DAPM widgets, cap verified in cache and hardware, dynamic minors, amps unbound, HPOUT2 cap -40 dB, speaker gate, no /efs write, PMIC only LDO34 via A3, PLL_AUD never written, int10 audio suspend. int13-based (int14's LOG_BUF_SHIFT=19 is not in this pack).
+kernel: crownlte-audio-a6 08000b645 = cafdc9ffe (audio A6 r2) + d44a1c728 (shared mode controls, kcontrol dump) + 08000b645 (names check, doc)
+Image: /mnt/ssd/a6/ko-r3/arch/arm64/boot/Image sha256 81c745abb4624ea98407e7067526b328c87dfa6754e4210f96b373e5e7add2c0
+config: arch/arm64/configs/crownlte-audio-a6.config sha256 29ab86cf7924f8374309a87947d14f1de210f8ae1c467d8ef039163e020f0bad (unchanged)
+dtb: exynos9810-crownlte-romram-v23a-int13.dtb sha256 6098aca9437fd9dacc69ac5eb97676d57495f1b692bbb1a97a0f3afffaba4af2 (byte-identical to int13 r1; all 18 int13 DTBs byte-identical)
+ramdisk: rom-ram/build-37/diagnostic-initramfs.cpio.gz sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (romram-adb-audio, unchanged)
+shim: bbea9590ba9bf57c673cee723e4e6817c08cdea7, loader fcdaf0925f2a1f1275b6381ec5f2bb8fcbe6d9aaec0a18fe43eb507867353e18
+parent RECOVERY a8198be0, restore RECOVERY 8763860c
+packer: rom-ram/src/pack-rom-ram.py via /mnt/ssd/a6/pack-a6-r3.sh
+recovery.img sha256 2186e23d5c55d4db623d540590a4e526ede1902ec6bc5c3e4057ac0e7c6d0287 (68149248 bytes)
+manifest.json sha256 e97f72a708cb4234a195358d008b137201c99da3254ad0a3c248948969bb4b4e
+note: recovery.img contains device data (MAC/BT addresses, sensor and Maxim speaker calibration inside the ramdisk); mode 0600, do not publish.
+run (when tests resume): as audio-a6 r2 (audio-a6.md sections 8, 12, 13); new: "audio selftest A5: kcontrols: ..." lines and "kcontrols: N total" (copy the log to gekko: a6-names-check.py <tree> --kcontrols <log>); tinymix "IN1 Mode" / "IN2 Mode" follow "IN1L Mux" / "IN2L Mux".
+supersedes: rom-ram/pack-romram-audio-a6-r2 (recovery 0401d762, Image 3b2057b4; the one running on the phone now), -a6-r1 and -a6: for the next run use r3.

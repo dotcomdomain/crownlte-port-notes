@@ -1,0 +1,18 @@
+trial: audio A6 r1 (BUILD ONLY, not run) = audio A6 (integration-13 r1 + the eff2-r2 fixes: volume limit accepts 1 = changed, CONFIG_SND_DYNAMIC_MINORS=y, CS47L92/93 DMIC inmode, extcon deferral reasons) + fix round 1 for Sol A6 R1 on ea5b28cf5:
+ S1 the HPOUT2 cap is verified in the codec hardware: at registration every capped field read with regmap_read_bypassed() (under the regmap lock, before any device node exists) must equal the cache and be within the limit, else fail closed (quarantine, rail cut, card not registered); the A5 self-test also checks the hardware within the limit (hw_cap=);
+ S2 the host model keeps cache and hardware apart and models the real ASoC callers (positive late_probe accepted, static minors -> -EBUSY); doc corrected;
+ S3 the audit lists every update-bits-style call site in the audio code (115) with its result use and reason; fix ledger.
+Unchanged: amps unbound, HPOUT2 cap -40 dB, speaker gate, no /efs write, PMIC only LDO34 via A3, PLL_AUD never written, int10 audio suspend.
+kernel: crownlte-audio-a6 2c70d1cea = ea5b28cf5 (audio A6) + 5ae34a53e (hardware cap check) + 2c70d1cea (model, audit, ledger)
+Image: /mnt/ssd/a6/ko-r1/arch/arm64/boot/Image sha256 0eae1003e48b354bd808bfdea434b51b2f7914396ab0306e7e468614e0892d68
+config: arch/arm64/configs/crownlte-audio-a6.config sha256 29ab86cf7924f8374309a87947d14f1de210f8ae1c467d8ef039163e020f0bad (unchanged from A6)
+dtb: exynos9810-crownlte-romram-v23a-int13.dtb sha256 6098aca9437fd9dacc69ac5eb97676d57495f1b692bbb1a97a0f3afffaba4af2 (byte-identical to int13 r1; all 18 int13 DTBs byte-identical)
+ramdisk: rom-ram/build-37/diagnostic-initramfs.cpio.gz sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (romram-adb-audio, unchanged)
+shim: bbea9590ba9bf57c673cee723e4e6817c08cdea7, loader 22e328089f9fac2298410f6a4a463eec92da4e4aa7eb9c3ce76a635175f70c02
+parent RECOVERY a8198be0, restore RECOVERY 8763860c
+packer: rom-ram/src/pack-rom-ram.py via /mnt/ssd/a6/pack-a6-r1.sh
+recovery.img sha256 e1477b5172aed21c49037b2689c572b1f75ef31b01cb45512afc961fb31a0929 (68149248 bytes)
+manifest.json sha256 fad4c7e2444b37adc68bf1a656e57a998ae6d75835814d37e71bed4f2be71848
+note: recovery.img contains device data (MAC/BT addresses, sensor and Maxim speaker calibration inside the ramdisk); mode 0600, do not publish.
+run (when tests resume): as audio-a6 (audio-a6.md section 8); the registration line now reads "... in place and verified in cache and hardware ...", the A5 self-test result has hw_cap=0/0.
+supersedes: rom-ram/pack-romram-audio-a6 (recovery beeed447, Image ef5fc074): do not run.

@@ -1,0 +1,22 @@
+TEE R1 trial pack tee-r1-b, fix round 5 (Sol review R5 = APPROVE, nit S1 fixed) (build-only, NOT run; 2026-11-16). R1-b: R1-a, then gatekeeper TA open/close (client b0, no enroll/verify), started only after a clean keymaster client and a clean R1 STOP gate.
+Purpose: show that the read-only RPMB relay lets the secure world read its anti-rollback records, so that CryptoManager, the keymaster TA and the gatekeeper TA load (T3a2/T3b0 got MCP 32 DOWNGRADE_NOT_AUTHORIZED), with no RPMB write possible. SWd log forwarding is on, and the kernel sticky STOP latch is armed.
+Supersedes pack-romram-tee-r1-b-s5 (recovery dfb7149810729c90ba7bc53988d7b11d87364b8c4652eabdabf03719308b3473, before fix round 5; same ramdisk), -s4, -s3, -s2 and -s1. Do not run those.
+Kernel crownlte-tee-r1 a8d239489:
+- int14 r6 f7647c1e7 + R1 (0ce2b435d guard exception, 7d50b66e2 relay, ff4792fbf SWd log, de11c2d1d DTBs, 8979f2eee doc);
+- Sol R1 fixes: 8e4a59307 S1 (SWd log reader snapshot), 464dad793 S2 (counter levels), c06d32792 doc;
+- fix round 2: 8abb7271c sticky STOP latch (DT samsung,tee-r1-stop; a relay refusal or read failure, a UFS guard refusal, MCP 32 or a fatal SWd RPMB line refuses every new TEE open until reboot), 69b4e36f2 doc;
+- fix round 3: daff841bc, the STOP check is the last step before every SWd call that starts or loads something (mcp_cmd OPEN_SESSION/CHECK_LOAD_TA/LOAD_TOKEN, also after queue_lock; iwp_cmd SID_OPEN_TA, the GP open), and a fatal SWd line latches before it is printed; 3acfc3471 doc;
+- fix round 4: 686893d01, the final STOP check is at NQ admission, ordered with the latch (under notifications_mutex the check and the ring push or overflow add run under the latch lock; admitted = in flight, counted as inflight=); 429c784b8 doc;
+- fix round 5: 740d615e9, the in-flight count is serialised with the ring publication (R5-S1 nit); a8d239489 doc.
+Image 90827334ae0b2fc19ac9954d06fc84f6cd745bb1f57e988ab850aa4bfc82cf9e, built at 740d615e9 (KO /mnt/ssd/tee-r1-tools/ko-r1-fix5). Config crownlte-tee-r1.config 1a870711 = crownlte-int14.config + CONFIG_SCSI_UFS_CROWNLTE_SRPMB_RO=y. All int14 r6 features are in, and the daily DTB is unchanged (50db2a14 = r6).
+DTB exynos9810-crownlte-romram-v23a-int14-tee-r1b fa17ac4f47e687b39796c3275695998c853f2e1428689199451af009978f5db1: the int14 trial DTB + TEE on (session guard, FSD2/DebugSession allow, pins), samsung,tee-swd-log, samsung,tee-r1-stop, ufs-srpmb (samsung,ufs-srpmb-ro, SPI 460).
+Ramdisk rom-ram/build-53 e81df087f7e3dcc884a8a6b592022f4c1c5fbd4970bc8facf4eb4f666763f9e7: rom-ram branch tee-r1 a5f4e58 (ramdisk unchanged since 1354d4d), which is build-41 PID1 04d7074 + tee-t3 + stage r1b + 925deac (retry-aware accounting, stop gates) + 1354d4d (sticky R1 STOP gate inside every client launch, reads the kernel latch). Flags: TEE_T2=1 TEE_T3=r1b ADB=1 ADB_ROOT=1 DEADLINE=600. Storage nodes are hidden, the UFS read-only guard is armed, /data is in RAM, EFS is a read-only RAM copy, the client gets no EFS, no key is created and no TA command is sent.
+shim bbea9590ba9bf57c673cee723e4e6817c08cdea7, parent a8198be0, restore RECOVERY 8763860c. recovery.img 68149248 bytes, sha256 22f06aadeebcdf07c18c5e18342fb51e2e10c1d297161b83816b0b2286cb6bec.
+Run sheet: rom-ram RUN-SHEET.md "TEE R1" (run and judge: "TEE R1: run and judge"). Run: ./run-trial.sh <this dir> 720 <trial-romram-20261104>/romram-capture.ps1. Criteria: kernel Documentation/crownlte/tee-r1.md section 6.
+PASS requires all of:
+- T3 RESULT stage=r1b PASS;
+- the kernel latch never latched (r1_stop latched=0) and there is no sticky STOP;
+- no fatal kmsg line;
+- a clean rpmb end verdict: no refusal of any type, guard_refused 0, reads_failed 0, reads_ok = served > 0, out_sent = served = in_sent, submitted >= logical, checked >= submitted.
+STOP is enforced by the runner (sticky gate at the pre-flight, before and inside every client launch) and by the kernel latch. Run only after tee-r1-a passed.
+The pack contains device data from the parent recovery image: do not publish. Trial logs contain SWd log text: treat them as private.

@@ -1,0 +1,13 @@
+trial: audio A5b r2 = fix round 2 for Sol R2 on 3d0158e0b (R2-S1: a manual mic read cancels any earlier state deadline before it starts and gives the manual state a fresh one; an expired read restores the old state only if the measurement is still current and re-arms the timeout of the state current then, so an unplug/insert during the read keeps its detection timeout; host-side interleaving model 0 stalls in 15497 interleavings, 382/7300 with r1) on A5b r1 (Sol R1 fixes: bounded/serialised manual read, ABOX ready only after a successful sync + replay with 3 bounded retries, extcon remove/unwind drains, shutdown drains detection before the output-off write, firmware-control placeholders from card registration from the shipped firmware descriptors) on A5b (BUILD ONLY, not run; G1/G2 approved, amps unbound): 4.9 extcon-madera jack detection inside the A5 quarantine and under the HPOUT2 cap, 4.9 MICBIAS/MICVDD, card at the A3 PASS with the ABOX register cache, self-test A5 at >= 90 s. Unchanged: speaker gate, HPOUT2 cap -40 dB, no amp/efs write, PMIC only LDO34 via A3, PLL_AUD never written.
+kernel: crownlte-audio-a5b cae95cac1 = 3d0158e0b (A5b r1) + cae95cac1 (fix round 2, code + Documentation/crownlte/audio-a5b.md)
+Image: /mnt/ssd/a5b/ko-audio-a5b-r2/arch/arm64/boot/Image sha256 b06810e023fae38f68299a7087dd72a347047891a1181f06569222840d0e12a3
+config: arch/arm64/configs/crownlte-audio-a5b.config sha256 1b66039824e74cf19048e5535bce03d5596be4fcb3431e5c28ab673153e8778f (unchanged)
+dtb: exynos9810-crownlte-romram-v23a-int7-audio-a5b.dtb sha256 f8d01a18ebc19b7e269af58a1f797d775c8e4977c76121621527d144cc785357 (unchanged; C2 not armed, 0xff607000 reserved, no MAX98512 node)
+ramdisk: rom-ram/build-37/diagnostic-initramfs.cpio.gz sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (romram-adb-audio 38f4528, unchanged)
+shim: bbea9590ba9bf57c673cee723e4e6817c08cdea7, loader 5d7a4f0c8a99c78d95c0de9f9adf0de21eaa9d482f3fc1d23e893531fbd247d5
+parent RECOVERY a8198be0, restore RECOVERY 8763860c
+packer: rom-ram/src/pack-rom-ram.py via /mnt/ssd/a5b/pack-a5b-r2.sh
+recovery.img sha256 e0cca2571fc2ea9086becc50e2d9b9834fb6a7e0cd07a8b3c238a469dd984202 (68149248 bytes)
+note: recovery.img contains device data (MAC/BT addresses, sensor and Maxim speaker calibration inside the ramdisk); mode 0600, do not publish. No ABOX firmware inside (read from /vendor/firmware at run time).
+run (when tests resume): as audio-a5b-r1 (audio-a5b.md section 8).
+supersedes: rom-ram/pack-romram-audio-a5b-r1 (recovery 56a246af, Image 6c94f6f1) and pack-romram-audio-a5b (recovery b389f187, Image 96180c07): do not run.

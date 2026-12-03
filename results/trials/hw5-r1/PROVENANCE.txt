@@ -1,0 +1,24 @@
+hw5 r1 ROM-RAM trial pack (build only, NOT run on the phone). Replaces hw5 (withdrawn, Sol R1).
+
+Kernel: branch crownlte-hw-5 81fd94c2e, worktree gekko:/mnt/ssd/hw5/src, base e39d45008 (hw4 r2, Sol-approved).
+  hw5:  f182263d5 9ee26bd4b 6f12e84d4 c6b6ee1cf 83ef304f4 252ca29b0 2497bbe53 (NFC, PCAL6524 owner)
+  r1 (Sol R1 on 2497bbe53; S1 = G-NFC-FW policy, with the owner, unchanged):
+  7b3ee4a83 crownlte-pcal6524: uncertain output pins still level-checked against their latch (S2)
+  1303d6b61 acpm_mfd: NFC rail on only, no off request (S6)
+  cd68514e1 crownlte-sec-nfc: recoverable pin errors (S3), unknown power state retried (S4), poll >= (S5),
+            no rail off (S6), exclusive open (S7)
+  81fd94c2e Documentation/crownlte/hardware-5.md r1 (+ reading the NFC firmware version on 4.9, section 2.5)
+  No DT change; hw1-hw5 DTBs byte-identical. All gates CLOSED (G-SD, G-HAPTIC, G-LED, G-OTG, G-USBC-IRQ, G-NFC-FW, G-NFC-PWR).
+  NOTE: the vendor NFC HAL enters bootloader mode on every start; with G-NFC-FW closed NFC cannot be
+  switched on in Settings (hardware-5.md 2.4). The trial DTB runs an NCI self-test in normal mode.
+Image   sha256 638aadbee8bb71f44fafb3ca6bcdc4f7632e32293beea8d3e0284532debbc4fc
+DTB     exynos9810-crownlte-romram-v23a-hw5.dtb sha256 588becb4ac114125bd11ac87011a23bde6a092580217290c85443f74200adc15
+config  arch/arm64/configs/crownlte-hw5.config sha256 30a210be9447937fbcae83c9e9e242fb6aed6fc9202e4b976dded0d2bc2d2f49
+Ramdisk build-37 sha256 8c6bdaee810fbecc7455479e31ec96f6fba98970e4b1e9c9fc87f094f80b09a3 (unchanged)
+Loader  sha256 346ddf2e5580633343bb5d2a74bf4232a3729b90a4867b8d7f91af71de7a7275, shim bbea9590ba9b
+recovery.img sha256 c646d89d76bacb2e027ee57ee43c30664f7e09629a1586f355f5fc3cb82e7e34 (68149248 bytes)
+manifest.json sha256 c203216999cb215f2363bceeb8a8845e8adbe65cfda570ec88ebf1102c9739f1
+Restore RECOVERY afterwards: 8763860c11a272cb6c341f2fc561e38adb5ea621a16ef7a5b083d9b6d28a8a0e
+gekko pack: /mnt/ssd/host-builds/kernel-upgrade/rom-ram/pack-romram-hw5-r1 (script /mnt/ssd/hw5/pack-hw5-r1.sh, ko /mnt/ssd/hw5/ko-r1)
+Not packed: daily DTB exynos9810-crownlte-hw5.dtb 3a748676816f8d3ebeec39b75a1ca090c7ace71153c22afdd5ed5f75cf6c069d,
+  gates-open compile check exynos9810-crownlte-romram-v23a-hw5-gates-open.dtb 0e191e4dfd1ca77f4a68cae343cd8d046a66ffcfb9e47ebf171ee0d0f2295d17
